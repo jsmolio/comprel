@@ -6,7 +6,7 @@ import test from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MissingSnapshot } from "../src/components/MissingSnapshot";
-import { ShareChart } from "../src/components/ShareChart";
+import { ShareChart, shareChartDomain } from "../src/components/ShareChart";
 import { TrendBadge } from "../src/components/TrendBadge";
 import { buildSnapshotBody } from "../src/lib/facts/compute";
 import { DAY_MS } from "../src/lib/facts/horizon";
@@ -133,6 +133,27 @@ test("missing snapshot and chart controls render explicit states", () => {
   );
   assert.match(chart, /Total meta/);
   assert.match(chart, /Top 10 decks/);
+});
+
+test("a ban after the last weekly point still renders at the right edge", () => {
+  const weeks = ["2026-11-09", "2026-11-16", "2026-11-23"];
+  const domain = shareChartDomain(weeks.map((week) => Date.parse(week)), [Date.parse("2026-11-30")]);
+  assert.equal(domain.minX, Date.parse("2026-11-09"));
+  assert.equal(domain.maxX, Date.parse("2026-11-30"));
+  const chart = renderToStaticMarkup(
+    createElement(ShareChart, {
+      format: "Modern",
+      points: [
+        { week: "2026-11-09", n: 1, total: 10, top10: 4 },
+        { week: "2026-11-16", n: 2, total: 10, top10: 5 },
+        { week: "2026-11-23", n: 3, total: 10, top10: 6 },
+      ],
+      bans: [{ date: "2026-11-30", label: "Basking Broodscale banned", affectsFormat: true }],
+    }),
+  );
+  assert.match(chart, /B&amp;R 2026-11-30 — Basking Broodscale banned/);
+  // padL 34 + innerW 716 = 750, the right edge after the domain extends to the ban date.
+  assert.match(chart, /x1="750(?:\.0)?"/);
 });
 
 test("pages and components do not render ingest miss diagnostics", () => {

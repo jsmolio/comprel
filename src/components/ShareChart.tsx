@@ -12,6 +12,14 @@ const monthLabel = (t: number) => {
 
 type Mode = "total" | "top10";
 
+/** Widen the x-range so a ban dated after the last weekly point still plots at the right edge. */
+export function shareChartDomain(weekTimes: number[], banTimes: number[]): { minX: number; maxX: number } {
+  const minX = weekTimes[0]!;
+  const maxWeek = weekTimes[weekTimes.length - 1]!;
+  const laterBans = banTimes.filter((t) => Number.isFinite(t) && t >= minX);
+  return { minX, maxX: laterBans.length ? Math.max(maxWeek, ...laterBans) : maxWeek };
+}
+
 /**
  * Dependency-free SVG of an archetype's weekly meta share over the last ~12 months,
  * with dashed amber markers at B&R announcements affecting this format (#5), and a
@@ -41,8 +49,7 @@ export function ShareChart({ points, format, bans }: { points: TimelinePoint[]; 
 
   const times = points.map((p) => Date.parse(p.week));
   const shares = points.map(shareOf);
-  const minX = times[0];
-  const maxX = times[times.length - 1];
+  const { minX, maxX } = shareChartDomain(times, bans.map((b) => Date.parse(b.date)));
   const spanX = maxX - minX || 1;
   const maxShare = Math.max(0.02, ...shares);
 
