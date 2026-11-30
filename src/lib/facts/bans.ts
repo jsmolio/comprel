@@ -11,16 +11,34 @@ const SCRY_FORMAT: Record<Format, string> = {
   Pauper: "pauper",
 };
 
+/**
+ * Cloudflare caches Scryfall search URLs for up to 16 hours. The encoded
+ * `q=banned%3Aformat` form can stay stale after a B&R announcement while the
+ * unencoded `q=banned:format` form (or a cache-busted URL) already has the
+ * new list. Ingest must not reuse that cached response.
+ */
+export function withScryfallCacheBust(url: string, now = Date.now()): string {
+  const next = new URL(url);
+  next.searchParams.set("_", String(now));
+  return next.toString();
+}
+
 async function fetchNames(query: string): Promise<string[]> {
   const names = new Set<string>();
-  let url: string | null = `${SEARCH}?q=${encodeURIComponent(query)}&unique=cards`;
+  let url: string | null = withScryfallCacheBust(`${SEARCH}?q=${encodeURIComponent(query)}&unique=cards`);
   while (url) {
-    const res = await fetch(url, { headers: { "User-Agent": "comprel-banlist", Accept: "application/json" } });
+    const res = await fetch(url, {
+      headers: {
+        "User-Agent": "comprel-banlist",
+        Accept: "application/json",
+        "Cache-Control": "no-cache",
+      },
+    });
     if (res.status === 404) return [];
     if (!res.ok) throw new Error(`scryfall ${res.status} for "${query}"`);
     const json = (await res.json()) as { data?: { name: string }[]; has_more?: boolean; next_page?: string };
     for (const card of json.data ?? []) names.add(card.name);
-    url = json.has_more && json.next_page ? json.next_page : null;
+    url = json.has_more && json.next_page ? withScryfallCacheBust(json.next_page) : null;
     if (url) await new Promise((r) => setTimeout(r, 100));
   }
   return [...names].sort();
@@ -76,7 +94,8 @@ export async function syncBansToExtras(extras: FactExtras, log: (message: string
         seen.add(id);
       }
       next.banSnapshot[format] = { banned, restricted };
-      if (events.length) log(`  ${format}: ${events.length} ban change(s)`);
+      if (events.length) log(`  ${format}: ${events.length} ban change(s) (${banned.length} banned, ${restricted.length} restricted)`);
+      else log(`  ${format}: no changes (${banned.length} banned, ${restricted.length} restricted)`);
     }
   } catch (error) {
     log(`  ! ban sync unchanged: ${(error as Error).message}`);
