@@ -1,4 +1,12 @@
 import { importCacheItem } from "./mtgodecklistcache";
+import {
+  isMtgoRetryReason,
+  mergeMtgoRetrySeeds,
+  mtgoRetryAgeReason,
+  mtgoSlugFromInput,
+  type MtgoRetryEntry,
+  type MtgoRetryLog,
+} from "./mtgo-retry";
 import { FORMATS, type Format, type RawCacheItem, type RawDeck, type RawDeckItem, type RawRound, type RawStanding } from "../types";
 
 // Direct MTGO scraper. MTGO has no public API; Wizards publishes decklists on
@@ -226,6 +234,10 @@ export interface MtgoImportResult {
   // unreachable listing, and a parsed listing with no recent tracked events
   // are partial and do not block publish.
   structuralFailure: boolean;
+  /** Events to fetch directly on the next ingest. Empty once they import or age out. */
+  retryQueue: MtgoRetryEntry[];
+  /** One row per queued retry this cycle: imported, still empty, or aged out. */
+  retryLog: MtgoRetryLog[];
 }
 
 export interface MtgoDiagnosticMiss {
@@ -414,6 +426,10 @@ export async function importMtgo(
     budgetMs?: number;
     maxEventRequests?: number;
     sleep?: (ms: number) => Promise<void>;
+    /** Direct-URL retries persisted by the last ingest. Fetched before the front page. */
+    retryQueue?: MtgoRetryEntry[];
+    /** Extra event URLs or slugs to enqueue. Already stored events are not fetched. */
+    seedUrls?: string[];
   } = {},
 ): Promise<MtgoImportResult> {
   const days = opts.days ?? 4;
@@ -437,8 +453,21 @@ export async function importMtgo(
     unattempted: [],
     requests: 0,
     structuralFailure: false,
+    retryQueue: [],
+    retryLog: [],
   };
   const fetchPage = opts.fetchPage ?? defaultFetchPage;
+  const retryLog: MtgoRetryLog[] = [];
+  const queue = new Map<string, MtgoRetryEntry>();
+  const finish = (): MtgoImportResult => {
+    result.retryQueue = [...queue.values()].sort((a, b) => a.slug.localeCompare(b.slug));
+    result.retryLog = retryLog;
+    return result;
+  };
+  const logRetry = (url: string, outcome: MtgoRetryLog["outcome"], detail?: string) => {
+    log(`  MTGO retry ${url} ${outcome}${detail ? ` (${detail})` : ""}`);
+    retryLog.push(detail ? { url, outcome, detail } : { url, outcome });
+  };
 
   const cutoff = clock() - days * 86_400_000;
   let indexPage: MtgoPageFetch = { kind: "network", detail: "no attempt" };
@@ -447,13 +476,15 @@ export async function importMtgo(
   let emptyTries = 0;
   let otherTries = 0;
   let nextIndex: { url: string; init?: MtgoFetchInit } = { url: INDEX_URL };
+  let indexHalt: "structural" | "listing-empty" | "unreachable" | null = null;
   const persistentEmpty = (opts.priorEmptyListings ?? 0) > 0;
   while (emptyTries <= INDEX_EMPTY_BACKOFF_MS.length && otherTries < INDEX_ATTEMPTS) {
     indexPage = await fetchPage(nextIndex.url, nextIndex.init);
     if (indexPage.kind === "http" && indexPage.status === 404) {
       result.structuralFailure = true;
       log("  ! MTGO listing returned 404 — the decklists URL changed; needs a code fix");
-      return result;
+      indexHalt = "structural";
+      break;
     }
     if (indexPage.kind === "ok") {
       const problem = indexListingProblem(indexPage.html, cutoff);
@@ -486,58 +517,59 @@ export async function importMtgo(
     await pause(INDEX_BACKOFF_MS * otherTries);
     nextIndex = { url: INDEX_URL };
   }
-  if (!parsedHtml) {
+  if (!indexHalt && !parsedHtml) {
     if (sawLinklessOk) {
       if (persistentEmpty) {
         result.structuralFailure = true;
         log("  ! MTGO listing returned 200 but no decklist links on consecutive published cycles — the index markup changed");
-        return result;
+        indexHalt = "structural";
+      } else {
+        result.listingEmpty = true;
+        result.indexError = "200 with no decklist links";
+        log("  ! MTGO listing returned 200 but no decklist links — transient, skipping this cycle");
+        indexHalt = "listing-empty";
       }
-      result.listingEmpty = true;
-      result.indexError = "200 with no decklist links";
-      log("  ! MTGO listing returned 200 but no decklist links — transient, skipping this cycle");
-      return result;
+    } else {
+      result.indexError = describeFetch(indexPage);
+      log(`  ! MTGO listing unreachable after ${INDEX_ATTEMPTS} attempts (${result.indexError}) — transient, skipping this cycle`);
+      indexHalt = "unreachable";
     }
-    result.indexError = describeFetch(indexPage);
-    log(`  ! MTGO listing unreachable after ${INDEX_ATTEMPTS} attempts (${result.indexError}) — transient, skipping this cycle`);
-    return result;
   }
-  const indexHtml = parsedHtml;
-  result.indexOk = true;
+  let ordered = { queue: [] as string[], skippedStored: [] as string[] };
+  if (!indexHalt && parsedHtml) {
+    const indexHtml = parsedHtml;
+    result.indexOk = true;
 
-  const today = opts.today ?? new Date(clock()).toISOString().slice(0, 10);
-  const slugs = decklistSlugs(indexHtml);
-  result.indexLinks = slugs.length;
-  const wanted = slugs.filter((slug) => trackedSlugInWindow(slug, cutoff));
-  result.found = wanted.length;
-  const ordered = prioritizeMtgoSlugs(wanted, known, today);
-  result.skippedStored = ordered.skippedStored.length;
-  log(
-    `  MTGO: ${wanted.length} recent events in tracked formats; ${ordered.skippedStored.length} already stored with lists, ${ordered.queue.length} to fetch`,
-  );
-  if (wanted.length === 0) {
-    log(`  ! MTGO listing had 0 recent events in tracked formats (${slugs.length} decklist links)`);
+    const today = opts.today ?? new Date(clock()).toISOString().slice(0, 10);
+    const slugs = decklistSlugs(indexHtml);
+    result.indexLinks = slugs.length;
+    const wanted = slugs.filter((slug) => trackedSlugInWindow(slug, cutoff));
+    result.found = wanted.length;
+    ordered = prioritizeMtgoSlugs(wanted, known, today);
+    result.skippedStored = ordered.skippedStored.length;
+    log(
+      `  MTGO: ${wanted.length} recent events in tracked formats; ${ordered.skippedStored.length} already stored with lists, ${ordered.queue.length} to fetch`,
+    );
+    if (wanted.length === 0) {
+      log(`  ! MTGO listing had 0 recent events in tracked formats (${slugs.length} decklist links)`);
+    }
   }
 
   const deadline = clock() + budgetMs;
   let stop: MtgoUnattempted["reason"] | null = null;
-  for (let i = 0; i < ordered.queue.length; i++) {
-    if (clock() > deadline) stop = "budget";
-    else if (result.requests >= maxEventRequests) stop = "request-limit";
-    if (stop) {
-      for (const slug of ordered.queue.slice(i)) {
-        const url = mtgoEventUrl(slug);
-        result.unattempted.push({ slug, url, reason: stop });
-        log(`    ! MTGO ${url} unattempted ${stop}`);
-      }
-      log(
-        stop === "budget"
-          ? "  ! MTGO: scrape time budget exhausted — remaining events were not requested"
-          : "  ! MTGO: event request cap reached — remaining events were not requested",
-      );
-      break;
-    }
-    const slug = ordered.queue[i]!;
+  let announcedStop = false;
+  const announceStop = () => {
+    if (announcedStop || !stop) return;
+    announcedStop = true;
+    log(
+      stop === "budget"
+        ? "  ! MTGO: scrape time budget exhausted — remaining events were not requested"
+        : "  ! MTGO: event request cap reached — remaining events were not requested",
+    );
+  };
+  const handled = new Set<string>();
+
+  const fetchSlug = async (slug: string): Promise<"imported" | "silent" | MtgoMissReason> => {
     const url = mtgoEventUrl(slug);
     const miss = (reason: MtgoMissReason, detail: string) => {
       result.errors++;
@@ -559,18 +591,23 @@ export async function importMtgo(
       }
       if (page.kind === "timeout" || page.kind === "network") {
         miss("timeout", "exhausted retries");
-        continue;
+        return "timeout";
       }
       if (page.kind === "http") {
         miss("http", String(page.status));
-        continue;
+        return "http";
       }
       const diagnosed = diagnoseMtgoHtml(page.html);
       if (!diagnosed.ok) {
         miss(diagnosed.reason, diagnosed.reason === "parse" ? "no embedded decklist after retries" : "");
-        continue;
+        return diagnosed.reason;
       }
       const fmt = FORMAT_PREFIX[slug.split("-")[0]];
+      if (!fmt) {
+        miss("exception", "untracked format");
+        await pause(60);
+        return "exception";
+      }
       const item = toCacheItem(diagnosed.data, fmt, slug);
       if (opts.dryRun) {
         result.events++;
@@ -583,15 +620,108 @@ export async function importMtgo(
         result.decks += item.Decks.length;
       } else {
         const out = await importCacheItem("mtgo.com", slug, item, allow, fmt);
-        if (out.imported) {
-          result.events++;
-          result.decks += out.decks;
+        if (!out.imported) {
+          await pause(60);
+          return "silent";
         }
+        result.events++;
+        result.decks += out.decks;
       }
     } catch (e) {
       miss("exception", (e as Error).message.slice(0, 160));
+      await pause(60);
+      return "exception";
     }
     await pause(60);
+    return "imported";
+  };
+
+  const seeds: { slug: string; url: string }[] = [];
+  for (const raw of opts.seedUrls ?? []) {
+    const slug = mtgoSlugFromInput(raw);
+    const fmt = slug ? FORMAT_PREFIX[slug.split("-")[0]] : undefined;
+    if (!slug || !fmt) {
+      log(`  ! MTGO retry seed ignored: ${raw}`);
+      continue;
+    }
+    seeds.push({ slug, url: mtgoEventUrl(slug) });
+  }
+  for (const entry of mergeMtgoRetrySeeds(opts.retryQueue ?? [], seeds, new Date(clock()).toISOString())) {
+    queue.set(entry.slug, entry);
+  }
+  const pending = [...queue.values()].sort(
+    (a, b) => a.firstSeen.localeCompare(b.firstSeen) || a.slug.localeCompare(b.slug),
+  );
+  for (const entry of pending) {
+    if (known(entry.slug) === "lists") {
+      queue.delete(entry.slug);
+      logRetry(entry.url, "imported", "already stored");
+      continue;
+    }
+    const aged = mtgoRetryAgeReason(entry, clock());
+    if (aged) {
+      queue.delete(entry.slug);
+      logRetry(entry.url, "aged out", aged);
+      continue;
+    }
+    if (stop || clock() > deadline || result.requests >= maxEventRequests) {
+      if (!stop) stop = clock() > deadline ? "budget" : "request-limit";
+      handled.add(entry.slug);
+      result.unattempted.push({ slug: entry.slug, url: entry.url, reason: stop });
+      log(`  MTGO retry ${entry.url} deferred (${stop})`);
+      log(`    ! MTGO ${entry.url} unattempted ${stop}`);
+      announceStop();
+      continue;
+    }
+    handled.add(entry.slug);
+    const outcome = await fetchSlug(entry.slug);
+    if (outcome === "imported") {
+      queue.delete(entry.slug);
+      logRetry(entry.url, "imported");
+      continue;
+    }
+    const reason = outcome === "silent" ? "not-imported" : outcome;
+    const next = { ...entry, attempts: entry.attempts + 1, reason };
+    const agedAfter = mtgoRetryAgeReason(next, clock());
+    if (agedAfter) {
+      queue.delete(entry.slug);
+      logRetry(entry.url, "aged out", agedAfter);
+    } else {
+      queue.set(entry.slug, next);
+      logRetry(entry.url, "still empty", `${reason}, attempt ${next.attempts}`);
+    }
+  }
+
+  if (indexHalt) return finish();
+
+  for (let i = 0; i < ordered.queue.length; i++) {
+    const slug = ordered.queue[i]!;
+    if (handled.has(slug)) continue;
+    if (clock() > deadline) stop = "budget";
+    else if (result.requests >= maxEventRequests) stop = "request-limit";
+    if (stop) {
+      for (const rest of ordered.queue.slice(i)) {
+        if (handled.has(rest)) continue;
+        const url = mtgoEventUrl(rest);
+        result.unattempted.push({ slug: rest, url, reason: stop });
+        log(`    ! MTGO ${url} unattempted ${stop}`);
+      }
+      announceStop();
+      break;
+    }
+    const outcome = await fetchSlug(slug);
+    if (outcome === "imported" || outcome === "silent" || !isMtgoRetryReason(outcome)) continue;
+    if (queue.has(slug)) continue;
+    const url = mtgoEventUrl(slug);
+    const entry: MtgoRetryEntry = {
+      slug,
+      url,
+      firstSeen: new Date(clock()).toISOString(),
+      attempts: 1,
+      reason: outcome,
+    };
+    queue.set(slug, entry);
+    logRetry(url, "still empty", `${outcome}, attempt 1`);
   }
   // Structure change: every page we fetched was a 200 with no usable embed.
   // Timeouts, HTTP errors, and empty decklists stay partial so the cache import can publish.
@@ -610,6 +740,7 @@ export async function importMtgo(
     result.errors ? `missed ${result.errors} (${reasonText})` : "missed 0",
     `unattempted ${result.unattempted.length}`,
   ];
+  parts.push(`retry queue ${queue.size}`);
   log(`  MTGO: ${parts.join("; ")}. Previously stored lists were kept.`);
-  return result;
+  return finish();
 }
