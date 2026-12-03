@@ -35,5 +35,17 @@
       "Type": "DoesNotContain",
       "Cards": ["Omniscience"]
     }
+  ],
+  "Variants": [
+    {
+      "Name": "4c Reanimator",
+      "IncludeColorInName": false,
+      "Conditions": [
+        {
+          "Type": "InMainboard",
+          "Cards": ["Terror of the Peaks"]
+        }
+      ]
+    }
   ]
 }

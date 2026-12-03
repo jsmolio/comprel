@@ -1,0 +1,18 @@
+{
+  "Name": "Leyline Aggro",
+  "IncludeColorInName": true,
+  "Conditions": [
+    {
+      "Type": "InMainboard",
+      "Cards": ["Leyline of Resonance"]
+    },
+    {
+      "Type": "InMainboard",
+      "Cards": ["Slickshot Show-Off"]
+    },
+    {
+      "Type": "DoesNotContain",
+      "Cards": ["Callous Sell-Sword"]
+    }
+  ]
+}

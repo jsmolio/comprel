@@ -1,0 +1,18 @@
+{
+  "Name": "Mission",
+  "IncludeColorInName": true,
+  "Conditions": [
+    {
+      "Type": "InMainboard",
+      "Cards": ["Anthropological Mission"]
+    },
+    {
+      "Type": "InMainboard",
+      "Cards": ["Weapons Manufacturing"]
+    },
+    {
+      "Type": "DoesNotContain",
+      "Cards": ["Legion Extruder"]
+    }
+  ]
+}

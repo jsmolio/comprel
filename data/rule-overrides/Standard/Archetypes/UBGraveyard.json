@@ -1,0 +1,54 @@
+{
+  "Name": "Graveyard",
+  "IncludeColorInName": true,
+  "Conditions": [
+    {
+      "Type": "InMainboard",
+      "Cards": ["Abhorrent Oculus"]
+    },
+    {
+      "Type": "InMainboard",
+      "Cards": ["Overlord of the Balemurk"]
+    },
+    {
+      "Type": "InMainboard",
+      "Cards": ["Dark Matter Manipulator"]
+    },
+    {
+      "Type": "InMainboard",
+      "Cards": ["Ral Zarek, Guest Lecturer"]
+    },
+    {
+      "Type": "DoesNotContain",
+      "Cards": ["Deceit"]
+    },
+    {
+      "Type": "DoesNotContain",
+      "Cards": ["Superior Spider-Man"]
+    },
+    {
+      "Type": "DoesNotContain",
+      "Cards": ["Momo, Friendly Flier"]
+    },
+    {
+      "Type": "DoesNotContain",
+      "Cards": ["Ouroboroid"]
+    },
+    {
+      "Type": "DoesNotContain",
+      "Cards": ["Slickshot Show-Off"]
+    },
+    {
+      "Type": "DoesNotContain",
+      "Cards": ["Omniscience"]
+    },
+    {
+      "Type": "DoesNotContain",
+      "Cards": ["Badgermole Cub"]
+    },
+    {
+      "Type": "DoesNotContain",
+      "Cards": ["Hearth Elemental"]
+    }
+  ]
+}
