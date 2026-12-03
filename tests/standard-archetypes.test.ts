@@ -89,7 +89,7 @@ test("Standard rules name Worlds constructed decks and the Momo shells", () => {
     }),
     [],
   );
-  assert.equal(pixie.archetype, "Boros Pixie");
+  assert.equal(pixie.archetype, "Boros Momo");
 
   const momo = classify(
     "Standard",
@@ -200,7 +200,7 @@ test("Standard rules name Worlds constructed decks and the Momo shells", () => {
     }),
     [],
   );
-  assert.equal(michelangelo.archetype, "Selesnya Michelangelo");
+  assert.equal(michelangelo.archetype, "Selesnya Aggro");
 
   const sacrifice = classify(
     "Standard",
@@ -228,22 +228,94 @@ test("Standard rules name Worlds constructed decks and the Momo shells", () => {
 });
 
 const SHELL = ["Seasoned Cryomancer", "Superior Spider-Man", "Overlord of the Balemurk", "Uldaros Theorix"];
-const SHOWCASE = path.join(
-  "data",
-  "published",
-  "magic",
-  "standard",
-  "tournaments",
-  "mtgo-com-standard-showcase-challenge-2026-11-2112858912.json",
-);
-const LEAGUE = path.join(
-  "data",
-  "published",
-  "magic",
-  "standard",
-  "tournaments",
-  "mtgo-com-standard-league-2026-11-2111361.json",
-);
+const ARIANNE = JSON.parse(
+  fs.readFileSync(path.join("tests", "fixtures", "arianne-showcase.json"), "utf8"),
+) as { mainboard: BoardCard[]; sideboard: BoardCard[] };
+const DIMIR_CONTROL = JSON.parse(
+  fs.readFileSync(path.join("tests", "fixtures", "malpy-dimir-control.json"), "utf8"),
+) as { mainboard: BoardCard[]; sideboard: BoardCard[] };
+// The 2026-11-21 league lists aged out of the published tournament file.
+// These are the stored main decks and sideboards from that event.
+const SORDYRRUM = {
+  mainboard: [
+    { count: 1, name: "Island" },
+    { count: 4, name: "Swamp" },
+    { count: 4, name: "Watery Grave" },
+    { count: 2, name: "Cavern of Souls" },
+    { count: 3, name: "Duress" },
+    { count: 4, name: "Shipwreck Marsh" },
+    { count: 3, name: "Bitter Triumph" },
+    { count: 4, name: "Restless Reef" },
+    { count: 1, name: "Deadly Cover-Up" },
+    { count: 2, name: "Undercity Sewers" },
+    { count: 3, name: "Overlord of the Balemurk" },
+    { count: 4, name: "Gloomlake Verge" },
+    { count: 2, name: "Winternight Stories" },
+    { count: 4, name: "Kavaero, Mind-Bitten" },
+    { count: 3, name: "Requiting Hex" },
+    { count: 4, name: "Deceit" },
+    { count: 1, name: "Emeritus of Ideation" },
+    { count: 2, name: "The Theorist, Jace Beleren" },
+    { count: 2, name: "Theorix Charm" },
+    { count: 4, name: "Seasoned Cryomancer" },
+    { count: 3, name: "Uldaros Theorix" },
+  ],
+  sideboard: [
+    { count: 1, name: "Duress" },
+    { count: 1, name: "Disdainful Stroke" },
+    { count: 2, name: "Deadly Cover-Up" },
+    { count: 1, name: "Ghost Vacuum" },
+    { count: 2, name: "Doomsday Excruciator" },
+    { count: 2, name: "Strategic Betrayal" },
+    { count: 1, name: "Requiting Hex" },
+    { count: 1, name: "Emeritus of Ideation" },
+    { count: 1, name: "M.O.D.O.K." },
+    { count: 2, name: "Georgiou, Terran Emperor" },
+    { count: 1, name: "Armus, Skin of Evil" },
+  ],
+};
+const KRITIK = {
+  mainboard: [
+    { count: 3, name: "Uldaros Theorix" },
+    { count: 4, name: "Ashling, Rekindled" },
+    { count: 2, name: "Bitter Triumph" },
+    { count: 4, name: "Blazemire Verge" },
+    { count: 4, name: "Blood Crypt" },
+    { count: 4, name: "Deceit" },
+    { count: 1, name: "Emeritus of Ideation" },
+    { count: 3, name: "Gloomlake Verge" },
+    { count: 1, name: "Duress" },
+    { count: 2, name: "Multiversal Passage" },
+    { count: 2, name: "Overlord of the Balemurk" },
+    { count: 1, name: "Raucous Theater" },
+    { count: 3, name: "Requiting Hex" },
+    { count: 3, name: "The Theorist, Jace Beleren" },
+    { count: 1, name: "Riverpyre Verge" },
+    { count: 2, name: "Seasoned Cryomancer" },
+    { count: 2, name: "Steam Vents" },
+    { count: 4, name: "Superior Spider-Man" },
+    { count: 1, name: "Undercity Sewers" },
+    { count: 4, name: "Watery Grave" },
+    { count: 2, name: "Winternight Stories" },
+    { count: 1, name: "Cavern of Souls" },
+    { count: 1, name: "Island" },
+    { count: 1, name: "Swamp" },
+    { count: 3, name: "Q, Stacking the Deck" },
+    { count: 1, name: "Vraska's Final Mercy" },
+  ],
+  sideboard: [
+    { count: 2, name: "Negate" },
+    { count: 1, name: "Deadly Cover-Up" },
+    { count: 2, name: "Duress" },
+    { count: 1, name: "M.O.D.O.K." },
+    { count: 1, name: "Day of Black Sun" },
+    { count: 1, name: "Null Summoner" },
+    { count: 2, name: "Spell Snare" },
+    { count: 3, name: "Strategic Betrayal" },
+    { count: 1, name: "Requiting Hex" },
+    { count: 1, name: "Cavern of Souls" },
+  ],
+};
 
 interface StoredList {
   player: string;
@@ -266,23 +338,6 @@ function shellCount(board: BoardCard[]): number {
   return SHELL.filter((name) => names.has(name)).length;
 }
 
-function readTournament(file: string): { date: string; finishes: StoredList[] } {
-  const data = JSON.parse(fs.readFileSync(file, "utf8")) as {
-    date: string;
-    finishes: { player: string; rank: number | null; mainboard?: BoardCard[]; sideboard?: BoardCard[] }[];
-  };
-  return {
-    date: data.date,
-    finishes: (data.finishes ?? []).map((finish) => ({
-      player: finish.player,
-      rank: finish.rank,
-      mainboard: finish.mainboard ?? [],
-      sideboard: finish.sideboard ?? [],
-      where: file,
-    })),
-  };
-}
-
 function readMtgoSamples(): StoredList[] {
   const data = JSON.parse(fs.readFileSync(path.join("data", "published", "magic", "standard", "lists", "mtgo.json"), "utf8")) as {
     lists: Record<string, { player: string; rank: number | null; mainboard?: BoardCard[]; sideboard?: BoardCard[]; anchorUri?: string }[]>;
@@ -302,41 +357,25 @@ function readMtgoSamples(): StoredList[] {
   return lists;
 }
 
-function requireList(lists: StoredList[], player: string): StoredList {
-  const deck = lists.find((row) => row.player === player && row.mainboard.length > 0);
-  assert.ok(deck, `stored list for ${player}`);
-  return deck;
-}
-
 test("Arianne's 11/21 Standard Showcase top 8 list is Dimir Reanimator", () => {
-  const event = readTournament(SHOWCASE);
-  assert.match(event.date, /^2026-11-21/);
-  const deck = requireList(event.finishes, "Arianne");
-  assert.ok(deck.rank != null && deck.rank <= 8);
-  assert.equal(cardNames(deck.mainboard).has("Deceit"), true);
-  assert.ok(shellCount(deck.mainboard) >= 2);
-  assert.equal(copies(deck.mainboard, "Doomsday Excruciator"), 0);
-  assert.equal(classify("Standard", deck.mainboard, deck.sideboard).archetype, "Dimir Reanimator");
+  assert.equal(cardNames(ARIANNE.mainboard).has("Deceit"), true);
+  assert.ok(shellCount(ARIANNE.mainboard) >= 2);
+  assert.equal(copies(ARIANNE.mainboard, "Doomsday Excruciator"), 0);
+  assert.equal(classify("Standard", ARIANNE.mainboard, ARIANNE.sideboard).archetype, "Dimir Reanimator");
 });
 
 test("Sordyrrum's 11/21 Standard league list with Excruciator in the side is Dimir Reanimator", () => {
-  const event = readTournament(LEAGUE);
-  assert.match(event.date, /^2026-11-21/);
-  const deck = requireList(event.finishes, "Sordyrrum");
-  assert.equal(copies(deck.sideboard, "Doomsday Excruciator"), 2);
-  assert.equal(copies(deck.mainboard, "Doomsday Excruciator"), 0);
-  assert.equal(cardNames(deck.mainboard).has("Deceit"), true);
-  assert.ok(shellCount(deck.mainboard) >= 2);
-  assert.equal(classify("Standard", deck.mainboard, deck.sideboard).archetype, "Dimir Reanimator");
+  assert.equal(copies(SORDYRRUM.sideboard, "Doomsday Excruciator"), 2);
+  assert.equal(copies(SORDYRRUM.mainboard, "Doomsday Excruciator"), 0);
+  assert.equal(cardNames(SORDYRRUM.mainboard).has("Deceit"), true);
+  assert.ok(shellCount(SORDYRRUM.mainboard) >= 2);
+  assert.equal(classify("Standard", SORDYRRUM.mainboard, SORDYRRUM.sideboard).archetype, "Dimir Reanimator");
 });
 
 test("Kritik's 11/21 Standard league list is Grixis Reanimator", () => {
-  const event = readTournament(LEAGUE);
-  assert.match(event.date, /^2026-11-21/);
-  const deck = requireList(event.finishes, "Kritik");
-  assert.equal(cardNames(deck.mainboard).has("Deceit"), true);
-  assert.ok(shellCount(deck.mainboard) >= 2);
-  assert.equal(classify("Standard", deck.mainboard, deck.sideboard).archetype, "Grixis Reanimator");
+  assert.equal(cardNames(KRITIK.mainboard).has("Deceit"), true);
+  assert.ok(shellCount(KRITIK.mainboard) >= 2);
+  assert.equal(classify("Standard", KRITIK.mainboard, KRITIK.sideboard).archetype, "Grixis Reanimator");
 });
 
 test("a stored Dimir Deceit list with Doomsday Excruciator in the main stays Dimir Excruciator", () => {
@@ -348,22 +387,14 @@ test("a stored Dimir Deceit list with Doomsday Excruciator in the main stays Dim
   }
 });
 
-test("stored Dimir control with Consult, Countersculpt, and Three Steps Ahead stays Dimir Control", () => {
+test("a Dimir list with Consult, Countersculpt, and Three Steps Ahead stays Dimir Control", () => {
   const wanted = ["Consult the Star Charts", "Countersculpt", "Three Steps Ahead"];
-  const dir = path.join("data", "published", "magic", "standard", "tournaments");
-  const decks: StoredList[] = [];
-  for (const name of fs.readdirSync(dir)) {
-    if (!name.startsWith("mtgo-") || !name.endsWith(".json")) continue;
-    for (const finish of readTournament(path.join(dir, name)).finishes) {
-      const names = cardNames(finish.mainboard);
-      if (wanted.every((card) => names.has(card)) && !names.has("Deceit")) decks.push(finish);
-    }
-  }
-  const dimir = decks.filter((row) => classify("Standard", row.mainboard, row.sideboard).colorName === "Dimir");
-  assert.ok(dimir.length > 0);
-  for (const deck of dimir) {
-    assert.equal(classify("Standard", deck.mainboard, deck.sideboard).archetype, "Dimir Control", `${deck.player} ${deck.where}`);
-  }
+  const names = cardNames(DIMIR_CONTROL.mainboard);
+  assert.ok(wanted.every((card) => names.has(card)));
+  assert.equal(names.has("Deceit"), false);
+  const got = classify("Standard", DIMIR_CONTROL.mainboard, DIMIR_CONTROL.sideboard);
+  assert.equal(got.colorName, "Dimir");
+  assert.equal(got.archetype, "Dimir Control");
 });
 
 test("Deceit without the reanimator shell is not Reanimator", () => {

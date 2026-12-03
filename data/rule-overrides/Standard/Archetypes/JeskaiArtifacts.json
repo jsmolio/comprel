@@ -1,0 +1,22 @@
+{
+  "Name": "Jeskai Artifacts",
+  "IncludeColorInName": false,
+  "Conditions": [
+    {
+      "Type": "InMainboard",
+      "Cards": ["Cryogen Relic"]
+    },
+    {
+      "Type": "InMainboard",
+      "Cards": ["Pinnacle Starcage"]
+    },
+    {
+      "Type": "InMainboard",
+      "Cards": ["Castle Doom"]
+    },
+    {
+      "Type": "DoesNotContain",
+      "Cards": ["Anthropological Mission"]
+    }
+  ]
+}

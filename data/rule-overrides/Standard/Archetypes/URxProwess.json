@@ -1,0 +1,26 @@
+{
+  "Name": "Prowess",
+  "IncludeColorInName": true,
+  "Conditions": [
+    {
+      "Type": "InMainboard",
+      "Cards": ["Slickshot Show-Off"]
+    },
+    {
+      "Type": "OneOrMoreInMainboard",
+      "Cards": ["Elusive Otter", "Drake Hatcher", "Valley Floodcaller", "Sleight of Hand", "Opt"]
+    }
+  ],
+  "Variants": [
+    {
+      "Name": "Temur Prowess",
+      "IncludeColorInName": false,
+      "Conditions": [
+        {
+          "Type": "InMainboard",
+          "Cards": ["Callous Sell-Sword"]
+        }
+      ]
+    }
+  ]
+}

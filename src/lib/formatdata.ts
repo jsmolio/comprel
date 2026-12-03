@@ -45,6 +45,8 @@ export interface FallbackDef {
 export interface FormatData {
   archetypes: ArchetypeDef[];
   fallbacks: FallbackDef[];
+  /** Display-name renames applied to a matched rule or fallback name. No chains. */
+  aliases: Record<string, string>;
   colorLookup: (name: string) => string | undefined;
 }
 
@@ -142,6 +144,29 @@ export function hasFormatData(format: string, root = process.cwd()): boolean {
   return format in FOLDER && fs.existsSync(path.join(activeRulesRoot(root), "Formats", FOLDER[format]));
 }
 
+/** Flat map of rule/fallback Name -> display name. A missing file is an empty map. */
+export function readAliases(folder: string, root = process.cwd()): Record<string, string> {
+  const file = path.join(overrideRoot(root), folder, "aliases.json");
+  if (!fs.existsSync(file)) return {};
+  const parsed = readJson<unknown>(file);
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    throw new Error(`${file} must be a flat map of non-empty strings`);
+  }
+  const aliases: Record<string, string> = {};
+  for (const [key, value] of Object.entries(parsed as Record<string, unknown>)) {
+    if (typeof key !== "string" || key.trim() === "" || typeof value !== "string" || value.trim() === "") {
+      throw new Error(`${file} must be a flat map of non-empty strings`);
+    }
+    aliases[key] = value;
+  }
+  for (const [key, value] of Object.entries(aliases)) {
+    if (Object.prototype.hasOwnProperty.call(aliases, value)) {
+      throw new Error(`${file} aliases must not chain (${key} -> ${value})`);
+    }
+  }
+  return aliases;
+}
+
 export function loadFormatData(format: string, root = process.cwd()): FormatData {
   const rulesRoot = activeRulesRoot(root);
   const cacheKey = `${rulesRoot}\0${format}`;
@@ -168,7 +193,7 @@ export function loadFormatData(format: string, root = process.cwd()): FormatData
     for (const e of ov.NonLands ?? []) colors.set(e.Name, e.Color ?? "");
   }
 
-  const data: FormatData = { archetypes, fallbacks, colorLookup: (n) => colors.get(n) };
+  const data: FormatData = { archetypes, fallbacks, aliases: readAliases(folder, root), colorLookup: (n) => colors.get(n) };
   cache.set(cacheKey, data);
   return data;
 }

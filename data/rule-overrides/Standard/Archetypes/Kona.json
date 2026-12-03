@@ -1,0 +1,18 @@
+{
+  "Name": "4c Kona",
+  "IncludeColorInName": false,
+  "Conditions": [
+    {
+      "Type": "InMainboard",
+      "Cards": ["Omniscience"]
+    },
+    {
+      "Type": "InMainboard",
+      "Cards": ["Kona, Rescue Beastie"]
+    },
+    {
+      "Type": "InMainboard",
+      "Cards": ["Winternight Stories"]
+    }
+  ]
+}

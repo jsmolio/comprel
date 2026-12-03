@@ -6,6 +6,7 @@ import { activeRulesRoot, syncedRulesRoot } from "../formatdata";
 const INPUTS = [
   path.join("src", "lib", "archetype", "classify.ts"),
   path.join("src", "lib", "archetype", "colors.ts"),
+  path.join("src", "lib", "facts", "normalize.ts"),
   path.join("src", "lib", "formatdata.ts"),
   path.join("data", "mtgoformatdata"),
   path.join("data", "rule-overrides"),

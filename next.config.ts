@@ -1,7 +1,7 @@
 import path from "node:path";
 import type { NextConfig } from "next";
 import { assertPublishedTree } from "./src/lib/published/guard";
-import { magicRedirects } from "./src/lib/routing";
+import { archetypeSlugRedirects, magicRedirects } from "./src/lib/routing";
 
 assertPublishedTree(path.join(process.cwd(), "data/published/magic"), "data/published/magic");
 assertPublishedTree(path.join(process.cwd(), "data/published/riftbound"), "data/published/riftbound");
@@ -14,7 +14,8 @@ const nextConfig: NextConfig = {
     "/*": ["./data/published/magic/**/*", "./data/published/riftbound/**/*"],
   },
   async redirects() {
-    return magicRedirects();
+    // Specific archetype renames first, so they win over the legacy format redirect.
+    return [...archetypeSlugRedirects(), ...magicRedirects()];
   },
 };
 

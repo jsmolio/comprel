@@ -1,0 +1,30 @@
+{
+  "Name": "Ouroboroid",
+  "IncludeColorInName": true,
+  "Conditions": [
+    {
+      "Type": "InMainboard",
+      "Cards": ["Ouroboroid"]
+    },
+    {
+      "Type": "OneOrMoreInMainboard",
+      "Cards": ["Brightglass Gearhulk", "Llanowar Elves", "Practiced Offense"]
+    },
+    {
+      "Type": "DoesNotContain",
+      "Cards": ["Michelangelo, Weirdness to 11"]
+    },
+    {
+      "Type": "DoesNotContain",
+      "Cards": ["Badgermole Cub"]
+    },
+    {
+      "Type": "DoesNotContain",
+      "Cards": ["Sazh's Chocobo"]
+    },
+    {
+      "Type": "DoesNotContain",
+      "Cards": ["Earthbender Ascension"]
+    }
+  ]
+}

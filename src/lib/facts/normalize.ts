@@ -20,9 +20,18 @@ function toBoard(items: { Count: number; CardName: string }[] | null | undefined
   return mergeBoard((items ?? []).map((i) => ({ name: i.CardName, count: i.Count })));
 }
 
-function rankFor(deck: RawDeck, standings: Map<string, RawStanding>): number | null {
+const PLACE = /^\s*(\d+)(?:st|nd|rd|th)\b/i; // "1st Place", "21th Place"; not "Top 8"
+
+/**
+ * Final finish, not the Swiss standing. Cache `Standings` are the Swiss rank.
+ * The deck `Result` ordinal ("1st Place") is the finish after the playoffs.
+ * A standing of 0 is unranked (leagues) and must not count as a top-8 finish.
+ */
+export function rankFor(deck: RawDeck, standings: Map<string, RawStanding>): number | null {
+  const placed = PLACE.exec(deck.Result ?? "");
+  if (placed) return Number(placed[1]);
   const standing = standings.get(deck.Player);
-  if (standing) return standing.Rank;
+  if (standing && Number.isFinite(standing.Rank) && standing.Rank > 0) return standing.Rank;
   return parseDeckResult(deck.Result).rank;
 }
 

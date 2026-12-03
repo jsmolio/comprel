@@ -82,6 +82,10 @@ function evalCondition(type: string, cards: string[], main: Set<string>, side: S
   }
 }
 
+function aliasedName(aliases: Record<string, string>, name: string): string {
+  return aliases[name] ?? name;
+}
+
 function conditionsMet(
   conditions: { Type: string; Cards: string[] }[] | undefined,
   main: Set<string>,
@@ -110,8 +114,8 @@ export function classify(format: string, mainboard: BoardCard[], sideboard: Boar
     }
   }
   if (best) {
-    // Resolve to the most specific matching variant (e.g. Eldrazi -> Broodscale,
-    // GenericTron -> Eldrazi Tron). Falls back to the base archetype.
+    // Resolve to the most specific matching variant. Falls back to the base archetype.
+    // Aliases rename the chosen rule before the color prefix, and they do not chain.
     let chosen: { Name: string; IncludeColorInName?: boolean } = best;
     let chosenConds = -1;
     for (const v of best.Variants ?? []) {
@@ -120,11 +124,12 @@ export function classify(format: string, mainboard: BoardCard[], sideboard: Boar
         chosen = v;
       }
     }
+    const name = aliasedName(data.aliases, chosen.Name);
     return {
-      base: chosen.Name,
+      base: name,
       colorId,
       colorName: cName,
-      archetype: chosen.IncludeColorInName ? `${cName} ${chosen.Name}` : chosen.Name,
+      archetype: chosen.IncludeColorInName ? `${cName} ${name}` : name,
     };
   }
 
@@ -138,11 +143,12 @@ export function classify(format: string, mainboard: BoardCard[], sideboard: Boar
     }
   }
   if (fb && fbHits > 0) {
+    const name = aliasedName(data.aliases, fb.Name);
     return {
-      base: fb.Name,
+      base: name,
       colorId,
       colorName: cName,
-      archetype: fb.IncludeColorInName ? `${cName} ${fb.Name}` : fb.Name,
+      archetype: fb.IncludeColorInName ? `${cName} ${name}` : name,
     };
   }
 
