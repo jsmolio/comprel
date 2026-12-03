@@ -11,7 +11,8 @@ try {
 
 import fs from "node:fs";
 import path from "node:path";
-import { boardUseful, mergeStoredLists, preserveArchetypes } from "../src/lib/facts/boards";
+import { applyScrapedMtgoEvent } from "../src/lib/facts/apply-mtgo";
+import { boardUseful } from "../src/lib/facts/boards";
 import { rulesSyncEvents, syncUpstreamRules } from "../src/lib/archetype/rules-sync";
 import { classifierVersion } from "../src/lib/facts/classifier-version";
 import { buildSnapshotBody } from "../src/lib/facts/compute";
@@ -25,6 +26,7 @@ import type { SnapshotCoverage, VideosState } from "../src/lib/facts/types";
 import { VIDEO_MAX_RESULTS, refreshVideoState, selectVideoTargets, videoHorizonStart } from "../src/lib/facts/videos";
 import { reportIngestDiagnostic, shortListEvents, shortListStatus, shortListTotal, type DiagnosticEvent } from "../src/lib/ingest-summary";
 import { assessMtgoImport, importMtgo, listingEmptyPersisted, type MtgoImportResult, type MtgoKnowledge } from "../src/lib/sources/mtgo";
+import { loadMtgoRetryQueue, loadMtgoSeedUrls, mtgoRetryPath, mtgoSeedPath, saveMtgoRetryQueue } from "../src/lib/sources/mtgo-retry";
 import { importPremierEvents, PREMIER_LOOKBACK_DAYS } from "../src/lib/sources/premier";
 import { searchYoutube } from "../src/lib/sources/youtube-search";
 import { discoverRecentCacheFiles, SOURCE_LABELS, type DiscoveredCacheFile } from "../src/lib/sources/mtgodecklistcache";
@@ -284,28 +286,34 @@ async function main() {
         const named = event.decks.some((deck) => deck.archetype && !deck.archetype.endsWith("Unknown"));
         return event.deckCount > 0 && named ? "lists" : "empty";
       };
+      const retryFile = mtgoRetryPath(store.factDir);
+      const loadedQueue = loadMtgoRetryQueue(retryFile);
+      if (loadedQueue.warning) log(`  ! MTGO retry queue ${loadedQueue.warning}`);
+      const mtgoUrls = process.argv
+        .filter((arg) => arg.startsWith("--mtgo-url="))
+        .map((arg) => arg.split("=").slice(1).join("="));
       const scraped = await importMtgo({
         days: Math.min(days, 4),
         log,
         known,
         priorEmptyListings: listingEmptyPersisted(publishedMtgoMisses(root)) ? 1 : 0,
+        retryQueue: loadedQueue.entries,
+        seedUrls: [...loadMtgoSeedUrls(mtgoSeedPath(store.factDir)), ...mtgoUrls],
         onItem: async (item, slug, format) => {
-          const inSlug = slug.match(/(\d{4})-(\d{2})-(\d{2})/);
-          const date = new Date(item.Tournament.Date);
-          const y = inSlug?.[1] ?? String(date.getUTCFullYear());
-          const m = inSlug?.[2] ?? String(date.getUTCMonth() + 1).padStart(2, "0");
-          const d = inSlug?.[3] ?? String(date.getUTCDate()).padStart(2, "0");
-          const sourcePath = `Tournaments/MTGO/${y}/${m}/${d}/${slug}.json`;
           const draftNumbers = await draftNumbersFor(item, slug);
-          const normalized = normalizeCacheItem("mtgo.com", slug, item, allow, version, sourcePath, format, draftNumbers);
-          if (!normalized) return;
-          noteDropped(`mtgo.com:${slug}`, normalized.droppedLists ?? 0);
-          const kept = preserveArchetypes(store.readEvent(normalized.event.id), normalized);
-          store.putEvent(kept.event);
-          // Do not replace a good stored list with an empty scrape.
-          store.writeBoards(kept.event.id, mergeStoredLists(store.readBoards(kept.event.id), kept.boards));
+          applyScrapedMtgoEvent({
+            store,
+            item,
+            slug,
+            format,
+            classifierVersion: version,
+            allow,
+            draftNumbers,
+            onDropped: noteDropped,
+          });
         },
       });
+      saveMtgoRetryQueue(retryFile, scraped.retryQueue);
       scrapedResult = scraped;
       const assessed = assessMtgoImport(scraped);
       mtgo = assessed.mtgo;
@@ -342,6 +350,14 @@ async function main() {
             {
               title: "Missed events",
               events: mtgoDiagnosticMisses,
+            },
+            {
+              title: "MTGO retries",
+              events: (scrapedResult?.retryLog ?? []).map((row) => ({
+                ref: row.url,
+                reason: row.outcome,
+                detail: row.detail,
+              })),
             },
             {
               title: "Unattempted events",
