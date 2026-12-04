@@ -5,8 +5,8 @@
       "slug": "standard-league-2026-12-0111361",
       "url": "https://www.mtgo.com/decklist/standard-league-2026-12-0111361",
       "firstSeen": "2026-12-03T16:43:23.406Z",
-      "attempts": 1,
-      "reason": "empty-decklists"
+      "attempts": 2,
+      "reason": "timeout"
     }
   ]
 }
