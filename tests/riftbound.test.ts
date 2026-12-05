@@ -19,8 +19,18 @@ import {
   type AggregatePage,
   type AggregateQuery,
 } from "../src/lib/riftbound/discover";
-import { emptyIngestCounts, ingestCountLine, isSoftSkip, recordAlreadyStored, recordIngested, recordSkip, skipLine } from "../src/lib/riftbound/progress";
-import { isConstructedSolo, isUnplayedShell, mergeListed, selectIngestEvents, type ListedEvent } from "../src/lib/riftbound/select";
+import { emptyIngestCounts, ingestCountLine, isSoftSkip, recordAlreadyStored, recordIngested, recordNegativeSkip, recordSkip, riftboundIngestStatus, skipLine } from "../src/lib/riftbound/progress";
+import { isConstructedSolo, isUnplayedShell, mergeListed, orderByFieldSize, orderIngestEvents, selectIngestEvents, type ListedEvent } from "../src/lib/riftbound/select";
+import {
+  cachedSoftSkip,
+  forgetSoftSkip,
+  isRecentEvent,
+  parseSoftSkipCache,
+  partitionIngestCandidates,
+  pruneSoftSkips,
+  rememberSoftSkip,
+  type SoftSkipCache,
+} from "../src/lib/riftbound/skip-cache";
 import { fetchOne } from "../scripts/backfill-riftbound";
 import { RiftboundStore } from "../src/lib/riftbound/store";
 import { riftboundTournamentParts } from "../src/lib/tournaments/riftbound";
@@ -630,10 +640,176 @@ test("ingest counts keep new events separate from already stored and name each s
   assert.equal(counts.alreadyStored, 2);
   assert.equal(counts.newlyIngested + counts.alreadyStored, 3);
   assert.equal(ingestCountLine(counts), "1 new, 2 already stored");
+  recordNegativeSkip(counts);
+  recordNegativeSkip(counts);
+  assert.equal(ingestCountLine(counts), "1 new, 2 already stored, 2 negative-cache skips");
+  assert.equal(
+    riftboundIngestStatus({ publish: true, reason: "partial coverage", boundrift: "partial", negativeSkipped: 0 }),
+    "Publish allowed. partial coverage BoundRift partial.",
+  );
+  assert.equal(
+    riftboundIngestStatus({ publish: true, reason: "partial coverage", boundrift: "partial", negativeSkipped: 2 }),
+    "Publish allowed. partial coverage BoundRift partial. 2 negative-cache skips.",
+  );
   assert.equal(skipLine(counts.skips[0]), "2026-11-06 Friday Morning Riftbound Open Play: no rounds");
   assert.equal(skipLine(counts.skips[1]), "undated Undated: too few legends");
   assert.equal(isSoftSkip("no rounds"), true);
   assert.equal(isSoftSkip("standings timeout"), false);
+});
+
+test("incremental order takes the last four days before large older events", () => {
+  const now = new Date("2026-12-05T00:00:00.000Z");
+  const events = [
+    listed({ id: 1, name: "Old huge", startingPlayerCount: 2000, startDatetime: "2026-09-13T00:00:00.000Z" }),
+    listed({ id: 2, name: "Old medium", startingPlayerCount: 40, startDatetime: "2026-10-02T00:00:00.000Z" }),
+    listed({ id: 3, name: "Yesterday small", startingPlayerCount: 12, startDatetime: "2026-12-04T18:00:00.000Z" }),
+    listed({ id: 4, name: "Today later", startingPlayerCount: 9, startDatetime: "2026-12-05T01:00:00.000Z" }),
+    listed({ id: 5, name: "Today earlier", startingPlayerCount: 80, startDatetime: "2026-12-05T00:00:00.000Z" }),
+    listed({ id: 6, name: "Five days", startingPlayerCount: 500, startDatetime: "2026-11-30T00:00:00.000Z" }),
+    listed({ id: 7, name: "Three days", startingPlayerCount: 10, startDatetime: "2026-12-02T00:00:00.000Z" }),
+    listed({ id: 8, name: "Exactly four days", startingPlayerCount: 9, startDatetime: "2026-12-01T00:00:00.000Z" }),
+  ];
+  const original = events.map((event) => event.id);
+  assert.deepEqual(
+    orderIngestEvents(events, { now }).map((event) => event.id),
+    [4, 5, 3, 7, 1, 6, 2, 8],
+  );
+  assert.deepEqual(
+    orderByFieldSize(events).map((event) => event.id),
+    [1, 6, 5, 2, 3, 7, 4, 8],
+  );
+  assert.deepEqual(
+    events.map((event) => event.id),
+    original,
+  );
+  assert.equal(isRecentEvent("2026-12-01T00:00:00.001Z", now), true);
+  assert.equal(isRecentEvent("2026-12-01T00:00:00.000Z", now), false);
+  assert.equal(isRecentEvent(null, now), false);
+});
+
+test("an old soft skip is not fetched again and a recent one is", () => {
+  const now = new Date("2026-12-05T00:00:00.000Z");
+  let cache: SoftSkipCache = {};
+  cache = rememberSoftSkip(cache, { id: 99, startDatetime: "2026-09-13T00:00:00.000Z" }, "too few legends", now);
+  cache = rememberSoftSkip(cache, { id: 100, startDatetime: "2026-12-04T00:00:00.000Z" }, "no standings", now);
+  assert.equal(cache["99"].date, "2026-09-13");
+  assert.equal(cache["99"].checkedOn, "2026-12-05");
+  assert.equal(cachedSoftSkip(cache, { id: 99, startDatetime: "2026-09-13T00:00:00.000Z" }, now)?.reason, "too few legends");
+  assert.equal(cachedSoftSkip(cache, { id: 100, startDatetime: "2026-12-04T00:00:00.000Z" }, now), null);
+  assert.equal(cachedSoftSkip(cache, { id: 99, startDatetime: "2026-12-04T00:00:00.000Z" }, now), null);
+  const open = partitionIngestCandidates(
+    [
+      { id: 100, startDatetime: "2026-12-04T00:00:00.000Z" },
+      { id: 99, startDatetime: "2026-09-13T00:00:00.000Z" },
+      { id: 50, startDatetime: "2026-11-20T00:00:00.000Z" },
+      { id: 7, startDatetime: "2026-10-01T00:00:00.000Z" },
+    ],
+    cache,
+    now,
+    (id) => id === 7,
+  );
+  assert.deepEqual(open.negativeSkipIds, [99]);
+  assert.deepEqual(
+    open.pending.map((event) => event.id),
+    [100, 50],
+  );
+  assert.equal(open.alreadyStored, 1);
+  cache = forgetSoftSkip(cache, 99);
+  assert.equal(cache["99"], undefined);
+  const again = partitionIngestCandidates([{ id: 99, startDatetime: "2026-09-13T00:00:00.000Z" }], cache, now, () => false);
+  assert.deepEqual(
+    again.pending.map((event) => event.id),
+    [99],
+  );
+  const pruned = pruneSoftSkips(
+    {
+      "1": { date: "2026-09-05", reason: "no rounds", checkedOn: "2026-12-01" },
+      "2": { date: "2026-09-06", reason: "no rounds", checkedOn: "2026-12-01" },
+    },
+    now,
+    90,
+  );
+  assert.deepEqual(Object.keys(pruned), ["2"]);
+  const parsed = parseSoftSkipCache({
+    schemaVersion: 1,
+    events: {
+      x: { date: "2026-09-01", reason: "no rounds" },
+      "4": { date: "2026-09-13", reason: "no standings" },
+      "5": { date: "2026-10-01" },
+    },
+  });
+  assert.deepEqual(parsed["4"], { date: "2026-09-13", reason: "no standings", checkedOn: "2026-09-13" });
+  assert.equal(parsed["5"], undefined);
+  assert.equal(parsed.x, undefined);
+});
+
+test("a soft skip confirmed during the grace window is fetched again after the event ages", () => {
+  const start = "2026-12-01T00:00:00.000Z";
+  const aged = new Date("2026-12-06T00:00:00.000Z");
+  const early = rememberSoftSkip({}, { id: 3, startDatetime: start }, "no standings", new Date("2026-12-01T18:00:00.000Z"));
+  assert.equal(cachedSoftSkip(early, { id: 3, startDatetime: start }, aged), null);
+  const lateStart = "2026-12-01T20:00:00.000Z";
+  const stillEarly = rememberSoftSkip(
+    {},
+    { id: 8, startDatetime: lateStart },
+    "no rounds",
+    new Date("2026-12-05T10:00:00.000Z"),
+  );
+  assert.equal(cachedSoftSkip(stillEarly, { id: 8, startDatetime: lateStart }, new Date("2026-12-06T12:00:00.000Z")), null);
+  const confirmed = rememberSoftSkip(early, { id: 3, startDatetime: start }, "no standings", new Date("2026-12-05T00:00:00.000Z"));
+  assert.equal(confirmed["3"].checkedOn, "2026-12-05");
+  assert.equal(cachedSoftSkip(confirmed, { id: 3, startDatetime: start }, aged)?.reason, "no standings");
+  assert.equal(
+    cachedSoftSkip(
+      { "9": { date: "2026-09-13", reason: "no rounds", checkedOn: "nope" } },
+      { id: 9, startDatetime: "2026-09-13T00:00:00.000Z" },
+      aged,
+    ),
+    null,
+  );
+  const open = partitionIngestCandidates(
+    [
+      { id: 3, startDatetime: start },
+      { id: 8, startDatetime: lateStart },
+    ],
+    { ...early, ...stillEarly },
+    aged,
+    () => false,
+  );
+  assert.deepEqual(open.negativeSkipIds, []);
+  assert.deepEqual(
+    open.pending.map((event) => event.id),
+    [3, 8],
+  );
+});
+
+test("the soft-skip cache is stored with the riftbound facts and removed when empty", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "riftbound-skip-cache-"));
+  const store = new RiftboundStore(root);
+  assert.deepEqual(store.readSkipCache().events, {});
+  store.writeSkipCache({
+    schemaVersion: 1,
+    events: { "12": { date: "2026-09-13", reason: "too few legends", checkedOn: "2026-12-05" } },
+  });
+  const file = store.skipCacheFile();
+  assert.equal(file.endsWith(`${path.join("data", "facts", "riftbound", "v1", "skip-cache.json")}`), true);
+  assert.equal(store.readSkipCache().events["12"].reason, "too few legends");
+  store.writeSkipCache({ schemaVersion: 1, events: {} });
+  assert.equal(fs.existsSync(file), false);
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(
+    file,
+    JSON.stringify({
+      schemaVersion: 1,
+      events: {
+        x: { date: "2026-09-01" },
+        "4": { date: "2026-09-13", reason: "no standings" },
+      },
+    }),
+  );
+  const read = store.readSkipCache();
+  assert.deepEqual(Object.keys(read.events), ["4"]);
+  assert.equal(read.events["4"].checkedOn, "2026-09-13");
 });
 
 test("deck fetches follow hasDeck, and an unplayed shell skips standings", async () => {

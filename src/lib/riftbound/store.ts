@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { commitSnapshotTree, isTournamentRel, readMatchingParts, stableStringify, syncMatchingFiles, type SnapshotPart } from "../facts/store";
 import { readRiftboundSnapshot, riftboundBody, riftboundPartFiles, riftboundPublishedDir } from "../published/riftbound";
+import { parseSoftSkipCache, type SoftSkipCacheFile } from "./skip-cache";
 import type { RiftboundBoard, RiftboundFactEvent, RiftboundSnapshot, RiftboundSnapshotBody } from "./types";
 
 export interface RiftboundExtras {
@@ -109,6 +110,31 @@ export class RiftboundStore {
   writeExtras(extras: RiftboundExtras) {
     const file = this.extrasFile();
     const body = `${stableStringify(extras)}\n`;
+    if (fs.existsSync(file) && fs.readFileSync(file, "utf8") === body) return;
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    const tmp = `${file}.${process.pid}.tmp`;
+    fs.writeFileSync(tmp, body);
+    fs.renameSync(tmp, file);
+  }
+
+  /** Committed with the facts. The site does not read it. */
+  skipCacheFile(): string {
+    return path.join(this.factDir, "skip-cache.json");
+  }
+
+  readSkipCache(): SoftSkipCacheFile {
+    const file = this.skipCacheFile();
+    if (!fs.existsSync(file)) return { schemaVersion: 1, events: {} };
+    return { schemaVersion: 1, events: parseSoftSkipCache(JSON.parse(fs.readFileSync(file, "utf8"))) };
+  }
+
+  writeSkipCache(cache: SoftSkipCacheFile) {
+    const file = this.skipCacheFile();
+    if (Object.keys(cache.events).length === 0) {
+      if (fs.existsSync(file)) fs.unlinkSync(file);
+      return;
+    }
+    const body = `${stableStringify({ schemaVersion: 1, events: cache.events })}\n`;
     if (fs.existsSync(file) && fs.readFileSync(file, "utf8") === body) return;
     fs.mkdirSync(path.dirname(file), { recursive: true });
     const tmp = `${file}.${process.pid}.tmp`;
