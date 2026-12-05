@@ -20,6 +20,10 @@
       "Cards": ["Doomsday Excruciator"]
     },
     {
+      "Type": "DoesNotContainMainboard",
+      "Cards": ["Three Steps Ahead"]
+    },
+    {
       "Type": "DoesNotContain",
       "Cards": ["Badgermole Cub"]
     },

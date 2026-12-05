@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import { classify, conditionMatches, knownConditionType, unknownConditionTypes } from "../src/lib/archetype/classify";
+import { FactStore } from "../src/lib/facts/store";
 import { parseLenientJson } from "../src/lib/formatdata";
 import type { BoardCard } from "../src/lib/types";
 
@@ -51,6 +52,7 @@ test("Standard rules name Worlds constructed decks and the Momo shells", () => {
       "Steam Vents": 4,
       Island: 8,
       "Anthropological Mission": 4,
+      Flashback: 4,
       "Ral, Crackling Wit": 4,
       "Sleight of Hand": 4,
       Opt: 4,
@@ -404,4 +406,99 @@ test("Deceit without the reanimator shell is not Reanimator", () => {
   assert.ok(deck, "stored -yursus- Deceit list");
   const archetype = classify("Standard", deck.mainboard, deck.sideboard).archetype;
   assert.equal(archetype === "Reanimator" || archetype.endsWith(" Reanimator"), false, archetype);
+});
+
+interface StoredFinish {
+  player: string;
+  mainboard?: BoardCard[];
+  sideboard?: BoardCard[];
+}
+
+function storedFinish(file: string, player: string): StoredFinish {
+  const event = JSON.parse(fs.readFileSync(file, "utf8")) as { finishes: StoredFinish[] };
+  const row = event.finishes.find((finish) => finish.player === player);
+  assert.ok(row?.mainboard, `${player} in ${path.basename(file)}`);
+  return row;
+}
+
+test("recent Challenge lists follow the Dimir Control, Izzet Mission, and 4c Sacrifice shells", () => {
+  const challenge16 = path.join(
+    "data",
+    "published",
+    "magic",
+    "standard",
+    "tournaments",
+    "mtgo-com-standard-challenge-16-2026-12-0312860508.json",
+  );
+  const challenge16Later = path.join(
+    "data",
+    "published",
+    "magic",
+    "standard",
+    "tournaments",
+    "mtgo-com-standard-challenge-16-2026-12-0312860510.json",
+  );
+  const challenge32Morning = path.join(
+    "data",
+    "published",
+    "magic",
+    "standard",
+    "tournaments",
+    "mtgo-com-standard-challenge-32-2026-12-0412860518.json",
+  );
+  const challenge32Evening = path.join(
+    "data",
+    "published",
+    "magic",
+    "standard",
+    "tournaments",
+    "mtgo-com-standard-challenge-32-2026-12-0412860523.json",
+  );
+
+  const arianne = storedFinish(challenge32Morning, "Arianne");
+  assert.equal(cardNames(arianne.mainboard ?? []).has("Deceit"), true);
+  assert.equal(cardNames(arianne.mainboard ?? []).has("Three Steps Ahead"), true);
+  assert.equal(cardNames(arianne.mainboard ?? []).has("Overlord of the Balemurk"), false);
+  assert.equal(classify("Standard", arianne.mainboard ?? [], arianne.sideboard ?? []).archetype, "Dimir Control");
+
+  const vitor = storedFinish(challenge32Evening, "VitorCarvalho01");
+  assert.equal(classify("Standard", vitor.mainboard ?? [], vitor.sideboard ?? []).archetype, "Dimir Control");
+
+  const digdude = storedFinish(challenge32Evening, "digdude13");
+  assert.equal(cardNames(digdude.mainboard ?? []).has("Overlord of the Balemurk"), true);
+  assert.equal(cardNames(digdude.mainboard ?? []).has("Three Steps Ahead"), false);
+  assert.equal(classify("Standard", digdude.mainboard ?? [], digdude.sideboard ?? []).archetype, "Dimir Reanimator");
+
+  const banana = storedFinish(challenge16, "bananadisaster");
+  assert.equal(cardNames([...(banana.mainboard ?? []), ...(banana.sideboard ?? [])]).has("Storm, Windrider"), true);
+  assert.equal(classify("Standard", banana.mainboard ?? [], banana.sideboard ?? []).archetype, "4c Sacrifice");
+
+  const morris = storedFinish(challenge16Later, "morris");
+  assert.equal(classify("Standard", morris.mainboard ?? [], morris.sideboard ?? []).archetype, "4c Sacrifice");
+  const nick = storedFinish(challenge16Later, "NickBolas90");
+  assert.equal(classify("Standard", nick.mainboard ?? [], nick.sideboard ?? []).archetype, "4c Sacrifice");
+
+  const duan = storedFinish(challenge16Later, "duanceyao");
+  assert.equal(cardNames([...(duan.mainboard ?? []), ...(duan.sideboard ?? [])]).has("Storm, Windrider"), false);
+  assert.equal(classify("Standard", duan.mainboard ?? [], duan.sideboard ?? []).archetype, "Jund Sacrifice");
+  const spock = storedFinish(challenge32Morning, "SpockVidaLoka");
+  assert.equal(classify("Standard", spock.mainboard ?? [], spock.sideboard ?? []).archetype, "Jund Sacrifice");
+
+  // Khan plus the sacrifice shell is the unlabeled four-color list, not the Storm splash.
+  const cake = storedFinish(challenge16, "Cake363");
+  assert.equal(cardNames([...(cake.mainboard ?? []), ...(cake.sideboard ?? [])]).has("Khan, Vengeful Heart"), true);
+  assert.equal(cardNames([...(cake.mainboard ?? []), ...(cake.sideboard ?? [])]).has("Storm, Windrider"), true);
+  assert.equal(classify("Standard", cake.mainboard ?? [], cake.sideboard ?? []).archetype, "Jund Sacrifice");
+
+  const spell = storedFinish(challenge16Later, "mw_94gA");
+  assert.equal(classify("Standard", spell.mainboard ?? [], spell.sideboard ?? []).archetype, "Izzet Spellementals");
+
+  const boards = new FactStore(process.cwd()).readBoards("mtgo.com:standard-challenge-32-2026-11-2012858930");
+  const jtl = boards?.jtl005;
+  assert.ok(jtl, "stored jtl005 list");
+  const jtlNames = cardNames([...jtl.mainboard, ...jtl.sideboard]);
+  assert.equal(jtlNames.has("Anthropological Mission"), true);
+  assert.equal(jtlNames.has("Flashback"), true);
+  assert.equal(jtlNames.has("Quantum Riddler"), true);
+  assert.equal(classify("Standard", jtl.mainboard, jtl.sideboard).archetype, "Izzet Mission");
 });
