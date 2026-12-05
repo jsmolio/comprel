@@ -1,3 +1,4 @@
+import { isRecentEvent } from "./skip-cache";
 import type { RiftboundSource } from "./sources";
 
 export interface ListedEvent {
@@ -82,6 +83,38 @@ export function selectIngestEvents(events: readonly ListedEvent[], opts: SelectO
         inWindow(event, opts.now, opts.days),
     )
     .sort((a, b) => (b.startDatetime ?? "").localeCompare(a.startDatetime ?? ""));
+}
+
+function byDateThenField(a: ListedEvent, b: ListedEvent): number {
+  return (b.startDatetime ?? "").localeCompare(a.startDatetime ?? "") || fieldSize(b) - fieldSize(a);
+}
+
+function byFieldThenDate(a: ListedEvent, b: ListedEvent): number {
+  return fieldSize(b) - fieldSize(a) || (b.startDatetime ?? "").localeCompare(a.startDatetime ?? "");
+}
+
+/** Largest field first, then newest. A full backfill still spends requests where a share can move. */
+export function orderByFieldSize(events: readonly ListedEvent[]): ListedEvent[] {
+  return [...events].sort(byFieldThenDate);
+}
+
+/**
+ * Recent events first, newest first, so an incremental run reaches them before
+ * the request budget runs out. The older remainder stays largest-field first.
+ */
+export function orderIngestEvents(
+  events: readonly ListedEvent[],
+  opts: { now: Date; recentDays?: number },
+): ListedEvent[] {
+  const recent: ListedEvent[] = [];
+  const older: ListedEvent[] = [];
+  for (const event of events) {
+    if (isRecentEvent(event.startDatetime, opts.now, opts.recentDays)) recent.push(event);
+    else older.push(event);
+  }
+  recent.sort(byDateThenField);
+  older.sort(byFieldThenDate);
+  return [...recent, ...older];
 }
 
 /** First listing wins. Later listings fill only fields the first one left empty. */

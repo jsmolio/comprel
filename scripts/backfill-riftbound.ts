@@ -22,10 +22,19 @@ import {
   isSoftSkip,
   recordAlreadyStored,
   recordIngested,
+  recordNegativeSkip,
   recordSkip,
+  riftboundIngestStatus,
   skipLine,
 } from "../src/lib/riftbound/progress";
-import { fieldSize, isUnplayedShell, mergeListed, normalizeListed, selectIngestEvents, type ListedEvent } from "../src/lib/riftbound/select";
+import { isUnplayedShell, mergeListed, normalizeListed, orderByFieldSize, orderIngestEvents, selectIngestEvents, type ListedEvent } from "../src/lib/riftbound/select";
+import {
+  RECENT_EVENT_DAYS,
+  forgetSoftSkip,
+  partitionIngestCandidates,
+  pruneSoftSkips,
+  rememberSoftSkip,
+} from "../src/lib/riftbound/skip-cache";
 import { RiftboundStore } from "../src/lib/riftbound/store";
 import { reportIngestDiagnostic, type DiagnosticEvent } from "../src/lib/ingest-summary";
 import { RIFTBOUND_VIDEO_FORMAT, type RiftboundCoverage, type RiftboundFactEvent, type RiftboundSnapshotBody } from "../src/lib/riftbound/types";
@@ -155,23 +164,28 @@ export async function publishRiftbound(argv = process.argv.slice(2)): Promise<nu
     const catalog = noCards ? null : await loadOpenRift(root, paced, log);
     const legendColor = (legend: string) => legendColorFor(legend, catalog?.legendColors);
 
-    // Larger fields first so a catch-up spends the request budget on events that
-    // can move a share before it confirms empty registration lists.
-    const ordered = [...selected].sort(
-      (a, b) => fieldSize(b) - fieldSize(a) || (b.startDatetime ?? "").localeCompare(a.startDatetime ?? ""),
-    );
-    for (const candidate of ordered) {
-      const id = `boundrift:${candidate.id}`;
-      if (store.hasEvent(id)) {
-        recordAlreadyStored(counts);
-        continue;
-      }
+    // Incremental runs take the last few days first so a new event is fetched
+    // before a large old miss uses up the budget. Older events stay largest-field
+    // first. A soft skip older than a few days is remembered and skipped next
+    // run; a recent one is tried again because standings arrive after the event.
+    let skipCache = pruneSoftSkips(store.readSkipCache().events, listedAt, days);
+    const ordered = incremental
+      ? orderIngestEvents(selected, { now: listedAt, recentDays: RECENT_EVENT_DAYS })
+      : orderByFieldSize(selected);
+    const queue = partitionIngestCandidates(ordered, skipCache, listedAt, (id) => store.hasEvent(`boundrift:${id}`));
+    for (let i = 0; i < queue.alreadyStored; i += 1) recordAlreadyStored(counts);
+    for (const id of queue.negativeSkipIds) {
+      skippedSoft.add(id);
+      recordNegativeSkip(counts);
+    }
+    for (const candidate of queue.pending) {
       if (overBudget(budget)) break;
       attemptedFetches += 1;
       const result = await fetchOne(candidate.id, paced, decksPerEvent, legendColor, eraFile.minPlayers, eraFile.minPlayers);
       if (result.ok) {
         store.putEvent(result.event);
         if (Object.keys(result.boards).length) store.writeBoards(result.event.id, result.boards);
+        skipCache = forgetSoftSkip(skipCache, candidate.id);
         recordIngested(counts);
         log(`  + ${result.event.date.slice(0, 10)} ${result.event.source} ${result.event.name} (${result.event.deckCount} legends, ${result.event.matches.length} matches, ${Object.keys(result.boards).length} lists)`);
         continue;
@@ -181,6 +195,7 @@ export async function publishRiftbound(argv = process.argv.slice(2)): Promise<nu
         skippedSoft.add(candidate.id);
         if (result.reason === "too few legends" || result.reason === "no standings") skippedNoLegend.add(candidate.id);
         attemptedFetches -= 1;
+        skipCache = rememberSoftSkip(skipCache, candidate, result.reason, listedAt);
         recordSkip(counts, candidate, result.reason);
         log(`  - ${skipLine(counts.skips[counts.skips.length - 1])}`);
         continue;
@@ -193,6 +208,7 @@ export async function publishRiftbound(argv = process.argv.slice(2)): Promise<nu
       log(`  ! ${when} ${candidate.name}: ${result.reason}`);
     }
     log(`  ${ingestCountLine(counts)}`);
+    store.writeSkipCache({ schemaVersion: 1, events: pruneSoftSkips(skipCache, listedAt, days) });
 
     const storedIds = new Set(store.allEvents().map((event) => event.boundriftId));
     const unattemptedAll = selected
@@ -237,6 +253,7 @@ export async function publishRiftbound(argv = process.argv.slice(2)): Promise<nu
       unattempted: unattemptedAll,
       withoutLists,
       noLegendIds: [...skippedNoLegend],
+      negativeSkipped: counts.negativeSkipped,
     });
     if (!decision.publish) {
       log(`→ Holding previous Riftbound snapshot: ${decision.reason}`);
@@ -480,6 +497,7 @@ function reportRiftboundDiagnostics(
     unattempted: { id: string; reason: string }[];
     withoutLists: RiftboundFactEvent[];
     noLegendIds: number[];
+    negativeSkipped?: number;
   },
 ): void {
   const sections: { title: string; events: DiagnosticEvent[] }[] = [
@@ -510,7 +528,12 @@ function reportRiftboundDiagnostics(
     "riftbound",
     {
       game: "Riftbound",
-      status: `${input.publish ? "Publish allowed." : "Publish held."} ${input.reason} BoundRift ${input.boundrift}.`,
+      status: riftboundIngestStatus({
+        publish: input.publish,
+        reason: input.reason,
+        boundrift: input.boundrift,
+        negativeSkipped: input.negativeSkipped ?? 0,
+      }),
       sections,
     },
     log,
