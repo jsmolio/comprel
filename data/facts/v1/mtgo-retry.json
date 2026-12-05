@@ -2,60 +2,32 @@
   "schemaVersion": 1,
   "entries": [
     {
-      "slug": "legacy-league-2026-12-0511321",
-      "url": "https://www.mtgo.com/decklist/legacy-league-2026-12-0511321",
-      "firstSeen": "2026-12-05T02:23:33.984Z",
-      "attempts": 2,
-      "reason": "empty-decklists"
-    },
-    {
-      "slug": "modern-challenge-16-2026-12-0512860535",
-      "url": "https://www.mtgo.com/decklist/modern-challenge-16-2026-12-0512860535",
-      "firstSeen": "2026-12-05T13:08:55.463Z",
-      "attempts": 1,
-      "reason": "parse"
-    },
-    {
-      "slug": "pauper-league-2026-12-0311345",
-      "url": "https://www.mtgo.com/decklist/pauper-league-2026-12-0311345",
-      "firstSeen": "2026-12-04T18:50:48.606Z",
-      "attempts": 3,
-      "reason": "empty-decklists"
-    },
-    {
       "slug": "pauper-league-2026-12-0411345",
       "url": "https://www.mtgo.com/decklist/pauper-league-2026-12-0411345",
       "firstSeen": "2026-12-04T18:50:44.430Z",
-      "attempts": 3,
+      "attempts": 4,
       "reason": "timeout"
-    },
-    {
-      "slug": "standard-league-2026-12-0511361",
-      "url": "https://www.mtgo.com/decklist/standard-league-2026-12-0511361",
-      "firstSeen": "2026-12-05T02:23:44.239Z",
-      "attempts": 2,
-      "reason": "empty-decklists"
     },
     {
       "slug": "vintage-league-2026-12-0211369",
       "url": "https://www.mtgo.com/decklist/vintage-league-2026-12-0211369",
       "firstSeen": "2026-12-04T18:50:50.851Z",
-      "attempts": 3,
-      "reason": "parse"
+      "attempts": 4,
+      "reason": "empty-decklists"
     },
     {
       "slug": "vintage-league-2026-12-0311369",
       "url": "https://www.mtgo.com/decklist/vintage-league-2026-12-0311369",
       "firstSeen": "2026-12-04T18:50:49.928Z",
-      "attempts": 3,
-      "reason": "empty-decklists"
+      "attempts": 4,
+      "reason": "timeout"
     },
     {
       "slug": "vintage-league-2026-12-0411369",
       "url": "https://www.mtgo.com/decklist/vintage-league-2026-12-0411369",
       "firstSeen": "2026-12-04T18:50:46.959Z",
-      "attempts": 3,
-      "reason": "empty-decklists"
+      "attempts": 4,
+      "reason": "timeout"
     }
   ]
 }
