@@ -11,6 +11,10 @@
       "Cards": ["Ral, Crackling Wit", "Sleight of Hand"]
     },
     {
+      "Type": "InMainboard",
+      "Cards": ["Flashback"]
+    },
+    {
       "Type": "DoesNotContain",
       "Cards": ["Nurturing Pixie"]
     },
@@ -25,10 +29,6 @@
     {
       "Type": "DoesNotContain",
       "Cards": ["Ouroboroid"]
-    },
-    {
-      "Type": "DoesNotContain",
-      "Cards": ["Quantum Riddler"]
     },
     {
       "Type": "DoesNotContain",

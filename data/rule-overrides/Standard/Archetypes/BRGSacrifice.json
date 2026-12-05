@@ -34,5 +34,21 @@
       "Type": "DoesNotContain",
       "Cards": ["Badgermole Cub"]
     }
+  ],
+  "Variants": [
+    {
+      "Name": "4c Sacrifice",
+      "IncludeColorInName": false,
+      "Conditions": [
+        {
+          "Type": "InMainOrSideboard",
+          "Cards": ["Storm, Windrider"]
+        },
+        {
+          "Type": "DoesNotContain",
+          "Cards": ["Khan, Vengeful Heart"]
+        }
+      ]
+    }
   ]
 }
