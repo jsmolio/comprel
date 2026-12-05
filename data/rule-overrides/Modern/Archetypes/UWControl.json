@@ -111,6 +111,12 @@
       "Cards": [
         "Emrakul, the Promised End"
       ]
+    },
+    {
+      "Type": "DoesNotContain",
+      "Cards": [
+        "Terminus"
+      ]
     }
   ]
 }

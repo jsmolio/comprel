@@ -31,8 +31,23 @@
       "IncludeColorInName": false,
       "Conditions": [
         {
-          "Type": "InMainboard",
-          "Cards": ["Eldrazi Temple"]
+          "Type": "OneOrMoreInMainboard",
+          "Cards": [
+            "Eldrazi Temple",
+            "Thought-Knot Seer",
+            "Eldrazi Linebreaker",
+            "Nulldrifter",
+            "Emrakul, the Promised End",
+            "Emrakul, the Aeons Torn"
+          ]
+        },
+        {
+          "Type": "DoesNotContain",
+          "Cards": ["Ancient Stirrings"]
+        },
+        {
+          "Type": "DoesNotContain",
+          "Cards": ["Deep Space 9"]
         }
       ]
     }

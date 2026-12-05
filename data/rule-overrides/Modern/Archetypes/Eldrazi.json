@@ -78,6 +78,32 @@
       ]
     },
     {
+      "Name": "Mono-Green Eldrazi",
+      "IncludeColorInName": false,
+      "Conditions": [
+        {
+          "Type": "InMainboard",
+          "Cards": ["Green Sun's Zenith"]
+        },
+        {
+          "Type": "OneOrMoreInMainboard",
+          "Cards": ["Fanatic of Rhonas", "Fight Rigging"]
+        },
+        {
+          "Type": "DoesNotContain",
+          "Cards": ["Basking Broodscale"]
+        },
+        {
+          "Type": "DoesNotContain",
+          "Cards": ["Through the Breach"]
+        },
+        {
+          "Type": "DoesNotContain",
+          "Cards": ["Urza's Tower"]
+        }
+      ]
+    },
+    {
       "Name": "Aggro Eldrazi",
       "IncludeColorInName": false,
       "Conditions": [
