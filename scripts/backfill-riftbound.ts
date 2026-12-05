@@ -166,8 +166,9 @@ export async function publishRiftbound(argv = process.argv.slice(2)): Promise<nu
 
     // Incremental runs take the last few days first so a new event is fetched
     // before a large old miss uses up the budget. Older events stay largest-field
-    // first. A soft skip older than a few days is remembered and skipped next
-    // run; a recent one is tried again because standings arrive after the event.
+    // first. A soft skip is reused next run only after it is confirmed once the
+    // event is already a few days old. A miss inside that window is tried again
+    // because standings arrive after the event.
     let skipCache = pruneSoftSkips(store.readSkipCache().events, listedAt, days);
     const ordered = incremental
       ? orderIngestEvents(selected, { now: listedAt, recentDays: RECENT_EVENT_DAYS })

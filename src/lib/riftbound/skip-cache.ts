@@ -32,7 +32,13 @@ export function isRecentEvent(startDatetime: string | null, now: Date, days = RE
   return age < days * DAY_MS;
 }
 
-/** A cached soft skip that is old enough to trust. Recent events are fetched again. */
+/**
+ * A cached soft skip that is old enough to trust.
+ * Recent events are fetched again. A skip recorded while the event was still
+ * inside that window is not trusted after the event ages out: standings often
+ * land during the window, and a run can miss the recheck because newer events
+ * are fetched first. The next fetch records a fresh confirmation.
+ */
 export function cachedSoftSkip(
   cache: SoftSkipCache,
   event: { id: number; startDatetime: string | null },
@@ -42,7 +48,17 @@ export function cachedSoftSkip(
   const entry = cache[String(event.id)];
   if (!entry) return null;
   if (isRecentEvent(event.startDatetime, now, days)) return null;
+  if (!confirmedAfterGrace(event.startDatetime, entry.checkedOn, days)) return null;
   return entry;
+}
+
+/** True when `checkedOn` is at least `days` after the event start. Date-only values are UTC midnight. */
+function confirmedAfterGrace(startDatetime: string | null, checkedOn: string, days: number): boolean {
+  if (!startDatetime) return true;
+  const start = Date.parse(startDatetime);
+  const checked = Date.parse(checkedOn);
+  if (Number.isNaN(start) || Number.isNaN(checked)) return false;
+  return checked - start >= days * DAY_MS;
 }
 
 export function rememberSoftSkip(
@@ -104,8 +120,9 @@ export interface IngestCandidate {
 }
 
 /**
- * Stored events and trusted soft skips are not fetched. Recent cached skips
- * stay in `pending` so standings can still fill in.
+ * Stored events and trusted soft skips are not fetched. Recent events, and
+ * skips confirmed only inside the grace window, stay in `pending` so standings
+ * can still fill in.
  */
 export function partitionIngestCandidates<T extends IngestCandidate>(
   ordered: readonly T[],

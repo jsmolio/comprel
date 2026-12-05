@@ -743,6 +743,46 @@ test("an old soft skip is not fetched again and a recent one is", () => {
   assert.equal(parsed.x, undefined);
 });
 
+test("a soft skip confirmed during the grace window is fetched again after the event ages", () => {
+  const start = "2026-12-01T00:00:00.000Z";
+  const aged = new Date("2026-12-06T00:00:00.000Z");
+  const early = rememberSoftSkip({}, { id: 3, startDatetime: start }, "no standings", new Date("2026-12-01T18:00:00.000Z"));
+  assert.equal(cachedSoftSkip(early, { id: 3, startDatetime: start }, aged), null);
+  const lateStart = "2026-12-01T20:00:00.000Z";
+  const stillEarly = rememberSoftSkip(
+    {},
+    { id: 8, startDatetime: lateStart },
+    "no rounds",
+    new Date("2026-12-05T10:00:00.000Z"),
+  );
+  assert.equal(cachedSoftSkip(stillEarly, { id: 8, startDatetime: lateStart }, new Date("2026-12-06T12:00:00.000Z")), null);
+  const confirmed = rememberSoftSkip(early, { id: 3, startDatetime: start }, "no standings", new Date("2026-12-05T00:00:00.000Z"));
+  assert.equal(confirmed["3"].checkedOn, "2026-12-05");
+  assert.equal(cachedSoftSkip(confirmed, { id: 3, startDatetime: start }, aged)?.reason, "no standings");
+  assert.equal(
+    cachedSoftSkip(
+      { "9": { date: "2026-09-13", reason: "no rounds", checkedOn: "nope" } },
+      { id: 9, startDatetime: "2026-09-13T00:00:00.000Z" },
+      aged,
+    ),
+    null,
+  );
+  const open = partitionIngestCandidates(
+    [
+      { id: 3, startDatetime: start },
+      { id: 8, startDatetime: lateStart },
+    ],
+    { ...early, ...stillEarly },
+    aged,
+    () => false,
+  );
+  assert.deepEqual(open.negativeSkipIds, []);
+  assert.deepEqual(
+    open.pending.map((event) => event.id),
+    [3, 8],
+  );
+});
+
 test("the soft-skip cache is stored with the riftbound facts and removed when empty", () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "riftbound-skip-cache-"));
   const store = new RiftboundStore(root);
