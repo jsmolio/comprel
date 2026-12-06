@@ -5,78 +5,78 @@
       "slug": "legacy-challenge-16-2026-12-0612860530",
       "url": "https://www.mtgo.com/decklist/legacy-challenge-16-2026-12-0612860530",
       "firstSeen": "2026-12-06T13:04:05.285Z",
-      "attempts": 1,
-      "reason": "empty-decklists"
+      "attempts": 2,
+      "reason": "timeout"
     },
     {
       "slug": "modern-challenge-32-2026-12-0612860528",
       "url": "https://www.mtgo.com/decklist/modern-challenge-32-2026-12-0612860528",
       "firstSeen": "2026-12-06T13:04:05.367Z",
-      "attempts": 1,
-      "reason": "empty-decklists"
+      "attempts": 2,
+      "reason": "timeout"
     },
     {
       "slug": "modern-league-2026-12-0611337",
       "url": "https://www.mtgo.com/decklist/modern-league-2026-12-0611337",
       "firstSeen": "2026-12-06T13:04:36.368Z",
-      "attempts": 1,
+      "attempts": 2,
       "reason": "timeout"
     },
     {
       "slug": "pauper-league-2026-12-0411345",
       "url": "https://www.mtgo.com/decklist/pauper-league-2026-12-0411345",
       "firstSeen": "2026-12-04T18:50:44.430Z",
-      "attempts": 6,
+      "attempts": 7,
       "reason": "timeout"
     },
     {
       "slug": "pauper-league-2026-12-0611345",
       "url": "https://www.mtgo.com/decklist/pauper-league-2026-12-0611345",
       "firstSeen": "2026-12-06T13:04:39.552Z",
-      "attempts": 1,
-      "reason": "parse"
+      "attempts": 2,
+      "reason": "timeout"
     },
     {
       "slug": "pioneer-league-2026-12-0611353",
       "url": "https://www.mtgo.com/decklist/pioneer-league-2026-12-0611353",
       "firstSeen": "2026-12-06T13:04:42.037Z",
-      "attempts": 1,
-      "reason": "parse"
+      "attempts": 2,
+      "reason": "timeout"
     },
     {
       "slug": "standard-league-2026-12-0611361",
       "url": "https://www.mtgo.com/decklist/standard-league-2026-12-0611361",
       "firstSeen": "2026-12-06T13:04:42.113Z",
-      "attempts": 1,
-      "reason": "empty-decklists"
+      "attempts": 2,
+      "reason": "timeout"
     },
     {
       "slug": "vintage-league-2026-12-0211369",
       "url": "https://www.mtgo.com/decklist/vintage-league-2026-12-0211369",
       "firstSeen": "2026-12-04T18:50:50.851Z",
-      "attempts": 6,
+      "attempts": 7,
       "reason": "timeout"
     },
     {
       "slug": "vintage-league-2026-12-0311369",
       "url": "https://www.mtgo.com/decklist/vintage-league-2026-12-0311369",
       "firstSeen": "2026-12-04T18:50:49.928Z",
-      "attempts": 6,
+      "attempts": 7,
       "reason": "timeout"
     },
     {
       "slug": "vintage-league-2026-12-0411369",
       "url": "https://www.mtgo.com/decklist/vintage-league-2026-12-0411369",
       "firstSeen": "2026-12-04T18:50:46.959Z",
-      "attempts": 6,
+      "attempts": 7,
       "reason": "timeout"
     },
     {
       "slug": "vintage-league-2026-12-0611369",
       "url": "https://www.mtgo.com/decklist/vintage-league-2026-12-0611369",
       "firstSeen": "2026-12-06T13:04:43.633Z",
-      "attempts": 1,
-      "reason": "parse"
+      "attempts": 2,
+      "reason": "timeout"
     }
   ]
 }
