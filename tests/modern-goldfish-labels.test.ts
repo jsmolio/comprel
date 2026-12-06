@@ -126,7 +126,7 @@ test("non-Tron Eldrazi ramp keeps Goldfish's Eldrazi Ramp and Mono-Green Eldrazi
   );
 });
 
-test("Azorius Terminus lists are Miracles and the Day's Undoing shell stays Unknown", () => {
+test("Azorius Terminus lists are Miracles and the Narset / Day's Undoing shell is Azorius Control", () => {
   assert.equal(
     archetype({
       Island: 4,
@@ -155,7 +155,7 @@ test("Azorius Terminus lists are Miracles and the Day's Undoing shell stays Unkn
       "Wrath of the Skies": 4,
       "Supreme Verdict": 2,
     }),
-    "Azorius Unknown",
+    "Azorius Control",
   );
   assert.equal(
     archetype({
@@ -181,8 +181,12 @@ test("existing Modern slug redirects stay in place", () => {
     "/magic/modern/eldrazi-ramp",
   );
   assert.equal(
-    redirects.find((redirect) => redirect.source === "/magic/modern/azorius-control")?.destination,
-    "/magic/modern/azorius-unknown",
+    redirects.find((redirect) => redirect.source === "/magic/modern/azorius-control"),
+    undefined,
+  );
+  assert.equal(
+    redirects.find((redirect) => redirect.source === "/modern/azorius-control"),
+    undefined,
   );
   assert.equal(
     redirects.some((redirect) => redirect.destination === "/magic/modern/miracles"),

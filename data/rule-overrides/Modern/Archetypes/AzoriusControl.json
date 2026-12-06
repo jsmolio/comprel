@@ -1,0 +1,127 @@
+{
+  "Name": "Azorius Control",
+  "IncludeColorInName": false,
+  "Conditions": [
+    {
+      "Type": "InMainboard",
+      "Cards": [
+        "Teferi, Time Raveler"
+      ]
+    },
+    {
+      "Type": "InMainboard",
+      "Cards": [
+        "Narset, Parter of Veils",
+        "Day's Undoing"
+      ]
+    },
+    {
+      "Type": "DoesNotContain",
+      "Cards": [
+        "Psychic Frog"
+      ]
+    },
+    {
+      "Type": "DoesNotContain",
+      "Cards": [
+        "Ajani, Nacatl Pariah"
+      ]
+    },
+    {
+      "Type": "DoesNotContain",
+      "Cards": [
+        "Phelia, Exuberant Shepherd"
+      ]
+    },
+    {
+      "Type": "DoesNotContain",
+      "Cards": [
+        "Goryo's Vengeance"
+      ]
+    },
+    {
+      "Type": "DoesNotContain",
+      "Cards": [
+        "Flame of Anor"
+      ]
+    },
+    {
+      "Type": "DoesNotContain",
+      "Cards": [
+        "Scapeshift"
+      ]
+    },
+    {
+      "Type": "DoesNotContain",
+      "Cards": [
+        "Nadu, Winged Wisdom"
+      ]
+    },
+    {
+      "Type": "DoesNotContain",
+      "Cards": [
+        "Omnath, Locus of Creation"
+      ]
+    },
+    {
+      "Type": "DoesNotContain",
+      "Cards": [
+        "Dragon's Rage Channeler"
+      ]
+    },
+    {
+      "Type": "DoesNotContain",
+      "Cards": [
+        "Death's Shadow"
+      ]
+    },
+    {
+      "Type": "DoesNotContain",
+      "Cards": [
+        "Crashing Footfalls"
+      ]
+    },
+    {
+      "Type": "DoesNotContain",
+      "Cards": [
+        "Grief"
+      ]
+    },
+    {
+      "Type": "DoesNotContain",
+      "Cards": [
+        "Overlord of the Balemurk"
+      ]
+    },
+    {
+      "Type": "DoesNotContain",
+      "Cards": [
+        "Martyr of Sands"
+      ]
+    },
+    {
+      "Type": "DoesNotContain",
+      "Cards": [
+        "Birthing Ritual"
+      ]
+    },
+    {
+      "Type": "DoesNotContain",
+      "Cards": [
+        "Hedron Crab"
+      ]
+    },
+    {
+      "Type": "DoesNotContain",
+      "Cards": [
+        "Emrakul, the Promised End"
+      ]
+    },
+    {
+      "Type": "DoesNotContain",
+      "Cards": [
+        "Terminus"
+      ]
+    }
+  ]
+}
