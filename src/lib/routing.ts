@@ -30,7 +30,8 @@ export function magicLegacyLocation(pathname: string, search = ""): string | nul
 
 /**
  * Old archetype slugs that a rename or fold removed. Each pair is format-specific
- * so Standard Azorius Control is left alone while Modern's unlabeled bucket moves.
+ * so Standard Azorius Control is left alone. Modern Azorius Control is a live
+ * archetype again, so that slug is not redirected.
  */
 export const ARCHETYPE_SLUG_RENAMES: { format: string; from: string; to: string }[] = [
   { format: "standard", from: "selesnya-michelangelo", to: "selesnya-aggro" },
@@ -63,7 +64,6 @@ export const ARCHETYPE_SLUG_RENAMES: { format: string; from: string; to: string 
   { format: "modern", from: "necrodominance", to: "mono-black-midrange" },
   { format: "modern", from: "aggro-eldrazi", to: "eldrazi" },
   { format: "modern", from: "genericmurktide", to: "izzet-murktide" },
-  { format: "modern", from: "azorius-control", to: "azorius-unknown" },
 ];
 
 /** Permanent redirects for renamed archetype URLs, including the pre-/magic paths. */

@@ -92,8 +92,8 @@ test("renamed archetype slugs redirect to the new names", () => {
   assert.equal(slugify("Goryo's Vengeance"), "goryo-s-vengeance");
   assert.ok(ARCHETYPE_SLUG_RENAMES.some((row) => row.from === "goryoreanimator" && row.to === "goryo-s-vengeance"));
   assert.equal(
-    redirects.find((redirect) => redirect.source === "/magic/modern/azorius-control")?.destination,
-    "/magic/modern/azorius-unknown",
+    redirects.find((redirect) => redirect.source === "/magic/modern/azorius-control"),
+    undefined,
   );
   assert.equal(
     redirects.some((redirect) => redirect.source === "/magic/standard/azorius-control"),
