@@ -5,14 +5,35 @@
       "slug": "pauper-league-2026-12-0711345",
       "url": "https://www.mtgo.com/decklist/pauper-league-2026-12-0711345",
       "firstSeen": "2026-12-07T14:53:47.048Z",
-      "attempts": 2,
+      "attempts": 3,
+      "reason": "timeout"
+    },
+    {
+      "slug": "pauper-league-2026-12-0811345",
+      "url": "https://www.mtgo.com/decklist/pauper-league-2026-12-0811345",
+      "firstSeen": "2026-12-08T17:55:40.613Z",
+      "attempts": 1,
+      "reason": "empty-decklists"
+    },
+    {
+      "slug": "standard-league-2026-12-0811361",
+      "url": "https://www.mtgo.com/decklist/standard-league-2026-12-0811361",
+      "firstSeen": "2026-12-08T17:55:41.121Z",
+      "attempts": 1,
       "reason": "empty-decklists"
     },
     {
       "slug": "vintage-league-2026-12-0211369",
       "url": "https://www.mtgo.com/decklist/vintage-league-2026-12-0211369",
       "firstSeen": "2026-12-04T18:50:50.851Z",
-      "attempts": 10,
+      "attempts": 11,
+      "reason": "empty-decklists"
+    },
+    {
+      "slug": "vintage-league-2026-12-0811369",
+      "url": "https://www.mtgo.com/decklist/vintage-league-2026-12-0811369",
+      "firstSeen": "2026-12-08T17:55:57.202Z",
+      "attempts": 1,
       "reason": "empty-decklists"
     }
   ]
