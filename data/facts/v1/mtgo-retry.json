@@ -2,38 +2,17 @@
   "schemaVersion": 1,
   "entries": [
     {
-      "slug": "modern-league-2026-12-0611337",
-      "url": "https://www.mtgo.com/decklist/modern-league-2026-12-0611337",
-      "firstSeen": "2026-12-06T13:04:36.368Z",
-      "attempts": 4,
-      "reason": "empty-decklists"
-    },
-    {
       "slug": "pauper-league-2026-12-0711345",
       "url": "https://www.mtgo.com/decklist/pauper-league-2026-12-0711345",
       "firstSeen": "2026-12-07T14:53:47.048Z",
-      "attempts": 1,
-      "reason": "empty-decklists"
-    },
-    {
-      "slug": "pioneer-league-2026-12-0711353",
-      "url": "https://www.mtgo.com/decklist/pioneer-league-2026-12-0711353",
-      "firstSeen": "2026-12-07T14:53:47.082Z",
-      "attempts": 1,
+      "attempts": 2,
       "reason": "empty-decklists"
     },
     {
       "slug": "vintage-league-2026-12-0211369",
       "url": "https://www.mtgo.com/decklist/vintage-league-2026-12-0211369",
       "firstSeen": "2026-12-04T18:50:50.851Z",
-      "attempts": 9,
-      "reason": "empty-decklists"
-    },
-    {
-      "slug": "vintage-league-2026-12-0611369",
-      "url": "https://www.mtgo.com/decklist/vintage-league-2026-12-0611369",
-      "firstSeen": "2026-12-06T13:04:43.633Z",
-      "attempts": 4,
+      "attempts": 10,
       "reason": "empty-decklists"
     }
   ]
