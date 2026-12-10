@@ -1,0 +1,78 @@
+{
+  "Name": "Gruul Leyline Aggro",
+  "IncludeColorInName": false,
+  "Conditions": [
+    {
+      "Type": "InMainboard",
+      "Cards": ["Leyline of Resonance"]
+    },
+    {
+      "Type": "InMainboard",
+      "Cards": ["Slickshot Show-Off"]
+    },
+    {
+      "Type": "InMainboard",
+      "Cards": ["Stomping Ground"]
+    },
+    {
+      "Type": "InMainboard",
+      "Cards": ["Thornspire Verge"]
+    },
+    {
+      "Type": "DoesNotContain",
+      "Cards": ["Elusive Otter"]
+    },
+    {
+      "Type": "DoesNotContain",
+      "Cards": ["Optimistic Scavenger"]
+    },
+    {
+      "Type": "DoesNotContain",
+      "Cards": ["Warleader's Call"]
+    },
+    {
+      "Type": "DoesNotContain",
+      "Cards": ["Imodane's Recruiter"]
+    },
+    {
+      "Type": "DoesNotContain",
+      "Cards": ["Kíli the Resourceful"]
+    },
+    {
+      "Type": "DoesNotContain",
+      "Cards": ["Sacred Foundry"]
+    },
+    {
+      "Type": "DoesNotContain",
+      "Cards": ["Voice of Victory"]
+    },
+    {
+      "Type": "DoesNotContain",
+      "Cards": ["Inspiring Vantage"]
+    },
+    {
+      "Type": "DoesNotContain",
+      "Cards": ["Blood Crypt"]
+    },
+    {
+      "Type": "DoesNotContain",
+      "Cards": ["Overgrown Tomb"]
+    },
+    {
+      "Type": "DoesNotContain",
+      "Cards": ["Swamp"]
+    },
+    {
+      "Type": "DoesNotContain",
+      "Cards": ["Blooming Marsh"]
+    },
+    {
+      "Type": "DoesNotContain",
+      "Cards": ["Blazemire Verge"]
+    },
+    {
+      "Type": "DoesNotContain",
+      "Cards": ["Boomerang Basics"]
+    }
+  ]
+}

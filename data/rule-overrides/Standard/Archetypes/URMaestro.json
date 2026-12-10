@@ -1,0 +1,42 @@
+{
+  "Name": "Maestro",
+  "IncludeColorInName": true,
+  "Conditions": [
+    {
+      "Type": "InMainboard",
+      "Cards": ["Molten-Core Maestro"]
+    },
+    {
+      "Type": "InMainboard",
+      "Cards": ["Ashling's Command"]
+    },
+    {
+      "Type": "InMainboard",
+      "Cards": ["Tablet of Discovery"]
+    },
+    {
+      "Type": "DoesNotContain",
+      "Cards": ["Boomerang Basics"]
+    },
+    {
+      "Type": "DoesNotContain",
+      "Cards": ["Stormchaser's Talent"]
+    },
+    {
+      "Type": "DoesNotContain",
+      "Cards": ["Slickshot Show-Off"]
+    },
+    {
+      "Type": "DoesNotContain",
+      "Cards": ["Emberheart Challenger"]
+    },
+    {
+      "Type": "DoesNotContain",
+      "Cards": ["Elusive Otter"]
+    },
+    {
+      "Type": "DoesNotContain",
+      "Cards": ["Nurturing Pixie"]
+    }
+  ]
+}
