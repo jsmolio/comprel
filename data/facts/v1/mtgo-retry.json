@@ -2,32 +2,25 @@
   "schemaVersion": 1,
   "entries": [
     {
-      "slug": "legacy-league-2026-12-1111321",
-      "url": "https://www.mtgo.com/decklist/legacy-league-2026-12-1111321",
-      "firstSeen": "2026-12-11T01:18:40.773Z",
-      "attempts": 1,
-      "reason": "empty-decklists"
-    },
-    {
       "slug": "standard-league-2026-12-1111361",
       "url": "https://www.mtgo.com/decklist/standard-league-2026-12-1111361",
       "firstSeen": "2026-12-11T01:19:20.838Z",
-      "attempts": 1,
+      "attempts": 2,
       "reason": "empty-decklists"
     },
     {
       "slug": "vintage-league-2026-12-0211369",
       "url": "https://www.mtgo.com/decklist/vintage-league-2026-12-0211369",
       "firstSeen": "2026-12-04T18:50:50.851Z",
-      "attempts": 15,
-      "reason": "empty-decklists"
+      "attempts": 16,
+      "reason": "timeout"
     },
     {
       "slug": "vintage-league-2026-12-1111369",
       "url": "https://www.mtgo.com/decklist/vintage-league-2026-12-1111369",
       "firstSeen": "2026-12-11T01:19:20.917Z",
-      "attempts": 1,
-      "reason": "empty-decklists"
+      "attempts": 2,
+      "reason": "timeout"
     }
   ]
 }
