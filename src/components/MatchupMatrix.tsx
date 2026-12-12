@@ -26,13 +26,13 @@ export function MatchupMatrix({
 }) {
   const archs = matrix.archetypes;
   if (archs.length < 2) {
-    return <p className="text-sm text-neutral-500">Not enough pairing data in this window yet to build a matrix.</p>;
+    return <p className="text-sm text-neutral-500">Too few pairings for a matchup matrix.</p>;
   }
 
   return (
     <div>
-      <div className="overflow-x-auto">
-        <table className="border-separate border-spacing-0 text-xs">
+      <div className="table-frame">
+        <table className="matrix w-full border-separate border-spacing-0 text-xs">
           <thead>
             <tr>
               <th className="sticky left-0 z-10 bg-neutral-950" />
@@ -49,11 +49,11 @@ export function MatchupMatrix({
                 <th className="sticky left-0 z-10 whitespace-nowrap bg-neutral-950 py-0.5 pr-2 text-right font-normal">
                   <Link
                     href={`${linkRoot ?? `/magic/${formatSlug}`}/${row.slug}${pageQuery(windowDays, source, extra)}`}
-                    className="inline-flex items-center gap-1.5 text-neutral-300 hover:text-emerald-400"
+                    className="inline-flex items-center gap-1.5 text-neutral-300 hover:text-brand"
                   >
                     <span className="tabular-nums text-neutral-600">{i + 1}.</span>
                     {renderIdentity ? renderIdentity(row) : <ColorPips colorId={colorNameToId(row.colorName)} size={11} />}
-                    <span className="max-w-[12rem] truncate">{formatArchetype(row.archetype)}</span>
+                    <span className="max-w-[12rem] whitespace-normal text-left">{formatArchetype(row.archetype)}</span>
                   </Link>
                 </th>
                 {archs.map((col, j) => {
@@ -70,7 +70,7 @@ export function MatchupMatrix({
                     <td
                       key={j}
                       className="h-8 w-12 border border-neutral-900 text-center font-semibold tabular-nums"
-                      style={{ background: winrateColor(c.winRateA, faded ? 0.3 : 0.92), color: faded ? "#9ca3af" : "#fff" }}
+                      style={{ background: winrateColor(c.winRateA, faded ? 0.3 : 0.92), color: faded ? "#bdbdd1" : "#fff" }}
                       title={`${formatArchetype(row.archetype)} vs ${formatArchetype(col.archetype)}: ${record} — ${pct(c.winRateA, 1)} (95% CI ${pct(c.ciLow)}–${pct(c.ciHigh)}, n=${c.matches})`}
                     >
                       {pct(c.winRateA)}
@@ -83,9 +83,8 @@ export function MatchupMatrix({
         </table>
       </div>
       <p className="mt-3 max-w-2xl text-xs leading-5 text-neutral-500">
-        Each cell is the <span className="text-neutral-300">row deck&apos;s match win&nbsp;%</span> against the column deck,
-        computed from round-by-round pairings. Columns are numbered to match the rows. Faded cells have a small sample
-        (n&nbsp;&lt;&nbsp;{SMALL_SAMPLE}); hover any cell for the record and 95% confidence interval.
+        Read across each row for win rates against the numbered opponents.
+        Faded cells have fewer than {SMALL_SAMPLE} matches. Hover for the record and 95% confidence interval.
       </p>
     </div>
   );

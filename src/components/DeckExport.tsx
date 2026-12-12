@@ -97,7 +97,7 @@ export function DeckExport({
 }
 
 const buttonClass =
-  "inline-flex min-h-9 items-center rounded-md border border-neutral-800 bg-neutral-900/60 px-2.5 py-1.5 text-xs font-medium text-neutral-300 transition-colors hover:border-emerald-700/60 hover:text-emerald-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500";
+  "inline-flex min-h-9 items-center rounded-md border border-neutral-800 bg-neutral-900/60 px-2.5 py-1.5 text-xs font-medium text-neutral-300 transition-colors hover:border-brand/60 hover:text-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
 
 async function writeClipboard(text: string): Promise<boolean> {
   try {

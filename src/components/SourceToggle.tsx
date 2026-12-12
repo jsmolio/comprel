@@ -19,23 +19,20 @@ export function SourceToggle({
   labels?: Record<string, string>;
 }) {
   return (
-    <div className="inline-flex overflow-hidden rounded-md border border-neutral-700 text-sm">
+    <nav className="filter-group" aria-label="Event source">
       {filters.map((s) => {
         const on = s === source;
         return (
           <Link
             key={s}
             href={`${basePath}${pageQuery(windowDays, s, extra)}`}
-            className={[
-              "px-3 py-1 transition-colors",
-              on ? "bg-sky-600 text-white" : "bg-neutral-900 text-neutral-300 hover:bg-neutral-800",
-            ].join(" ")}
+            aria-current={on ? "true" : undefined}
             title={`${labels[s] ?? s} events`}
           >
             {labels[s] ?? s}
           </Link>
         );
       })}
-    </div>
+    </nav>
   );
 }

@@ -36,12 +36,7 @@ export default async function RiftboundTournamentPage({
 }) {
   const index = loadRiftboundIndex();
   if (!index.ok) {
-    return (
-      <MissingSnapshot
-        reason={index.reason}
-        note="Build the first Riftbound snapshot with pnpm backfill --game=riftbound --days=90."
-      />
-    );
+    return <MissingSnapshot reason={index.reason} />;
   }
   const { event: eventSlug } = await params;
   const event = loadRiftboundTournamentEvent(eventSlug);
@@ -117,7 +112,7 @@ function riftboundList(
     <div className="space-y-3">
       {listHref && (
         <p className="text-xs text-neutral-500">
-          <Link href={listHref} target="_blank" rel="noreferrer" className="text-emerald-500 hover:text-emerald-400">
+          <Link href={listHref} target="_blank" rel="noreferrer" className="text-brand hover:underline">
             View full list
           </Link>
         </p>

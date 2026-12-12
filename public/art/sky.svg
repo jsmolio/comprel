@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1480 780">
+  <defs>
+    <pattern id="dust" width="376" height="253" patternUnits="userSpaceOnUse" fill="#b29af8">
+      <circle cx="10" cy="39" r=".8" opacity=".4"/>
+      <circle cx="122" cy="90" r="1" opacity=".6"/>
+      <circle cx="210" cy="245" r="1.2" opacity=".5"/>
+      <circle cx="360" cy="114" r=".8" opacity=".5"/>
+      <circle cx="99" cy="198" r=".8" opacity=".5"/>
+      <circle cx="240" cy="108" r=".8" opacity=".7"/>
+      <circle cx="287" cy="75" r="1.2" opacity=".3"/>
+      <path d="M292 166h1v1h-1zM80 46h1v1h-1zM203 144h1v1h-1zM53 97h1v1h-1zM311 205h1v1h-1zM146 18h1v1h-1zM345 14h1v1h-1z" opacity=".45"/>
+    </pattern>
+    <radialGradient id="mist">
+      <stop stop-color="#8a60ff" stop-opacity=".34"/>
+      <stop offset="1" stop-color="#673bd8" stop-opacity="0"/>
+    </radialGradient>
+    <g id="star">
+      <circle r="21" fill="url(#mist)"/>
+      <path d="M0-6Q.4 0 5 0Q0 .5 0 6Q-.5 0-5 0Q0-.5 0-6" fill="#d5c8ff"/>
+    </g>
+  </defs>
+  <path fill="url(#dust)" d="M0 0h1480v780H0z"/>
+  <g fill="none" stroke="#987bea" stroke-opacity=".14">
+    <ellipse cx="740" cy="732" rx="840" ry="568"/>
+    <ellipse cx="740" cy="732" rx="857" ry="580" stroke-dasharray="1 9"/>
+    <ellipse cx="740" cy="732" rx="744" ry="624"/>
+  </g>
+  <use href="#star" x="200" y="297"/>
+  <use href="#star" x="383" y="185"/>
+  <use href="#star" x="1038" y="160"/>
+  <use href="#star" x="1298" y="308"/>
+  <use href="#star" x="852" y="102"/>
+</svg>

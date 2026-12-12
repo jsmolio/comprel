@@ -29,7 +29,7 @@ import { RIFTBOUND_SOURCE_LABELS, RIFTBOUND_SOURCES } from "@/lib/riftbound/sour
 import type { RiftboundList, RiftboundSnapshot } from "@/lib/riftbound/types";
 import { ALL_ERA } from "@/lib/riftbound/eras";
 import { fullListHref, isGenericMtgoIndex } from "@/lib/deck-link";
-import { conversionRate, fmtDate, formatArchetype, pageQuery, pct, winrateColor } from "@/lib/ui";
+import { conversionRate, fmtDate, formatArchetype, pageQuery, pct, winrateText } from "@/lib/ui";
 
 export default async function LegendPage({
   params,
@@ -41,12 +41,7 @@ export default async function LegendPage({
   const { legend: legendSlug } = await params;
   const index = loadRiftboundIndex();
   if (!index.ok) {
-    return (
-      <MissingSnapshot
-        reason={index.reason}
-        note="Build the first Riftbound snapshot with pnpm backfill --game=riftbound --days=90."
-      />
-    );
+    return <MissingSnapshot reason={index.reason} />;
   }
   const legend = index.snapshot.legends.find((name) => slugify(name) === legendSlug) ?? null;
   if (!legend) notFound();
@@ -57,12 +52,7 @@ export default async function LegendPage({
   const era = normalizeEra(sp.era, index.snapshot.eras);
   const loaded = loadRiftboundLegendView(windowDays, source, era, legend);
   if (!loaded.ok) {
-    return (
-      <MissingSnapshot
-        reason={loaded.reason}
-        note="Build the first Riftbound snapshot with pnpm backfill --game=riftbound --days=90."
-      />
-    );
+    return <MissingSnapshot reason={loaded.reason} />;
   }
   const snapshot = loaded.snapshot;
   const extra = era === ALL_ERA ? undefined : { era };
@@ -111,7 +101,7 @@ export default async function LegendPage({
             {listHref && (
               <>
                 {" · "}
-                <a href={listHref} target="_blank" rel="noreferrer" className="text-emerald-500 hover:text-emerald-400">
+                <a href={listHref} target="_blank" rel="noreferrer" className="text-brand hover:underline">
                   View full list
                 </a>
               </>
@@ -141,9 +131,8 @@ export default async function LegendPage({
         <div>
           <nav className="mb-1 text-xs text-neutral-500">
             <Link href={`/riftbound${pageQuery(windowDays, source, extra)}`} className="hover:text-neutral-300">
-              Riftbound
-            </Link>{" "}
-            / {formatArchetype(legend)}
+              ← Riftbound metagame
+            </Link>
           </nav>
           <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight">
             {formatArchetype(legend)}
@@ -163,54 +152,43 @@ export default async function LegendPage({
         </div>
       </div>
 
-      {signature.length > 0 && (
-        <section aria-label="Signature cards">
-          <SignatureCards cards={signature} />
-        </section>
-      )}
+      <div className="deck-overview">
+        {signature.length > 0 && (
+          <section aria-label="Signature cards">
+            <SignatureCards cards={signature} />
+          </section>
+        )}
 
-      {stat && (
-        <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-          <Stat label="Meta share" value={pct(stat.metaShare, 1)} extra={<TrendBadge current={stat.metaShare} prev={stat.prevShare} className="text-sm" />} hint={stat.prevShare !== undefined ? "vs previous window" : undefined} />
-          <Stat label="Decks (window)" value={String(stat.deckCount)} />
-          <Stat label="Top 8 conversion" value={top8 !== null ? pct(top8, 1) : "—"} hint={stat.conversion?.elig8 ? `${stat.conversion.top8}/${stat.conversion.elig8} in cut events` : "small sample"} />
-          <Stat label="Top 32 conversion" value={top32 !== null ? pct(top32, 1) : "—"} hint={stat.conversion?.elig32 ? `${stat.conversion.top32}/${stat.conversion.elig32} in 64+ events` : "small sample"} />
-          <Stat label="Aggregate win rate" value={stat.sampleMatches > 0 ? pct(stat.winRate, 1) : "—"} color={stat.sampleMatches > 0 ? winrateColor(stat.winRate, 0.9) : undefined} hint={stat.sampleMatches > 0 ? `${stat.sampleMatches} matches` : "Chinese events excluded"} />
-          <Stat label="H2H matchups" value={String(matchups.length)} hint="mirrors excluded" />
-        </section>
-      )}
+        {stat && (
+          <section className="deck-stats grid grid-cols-2 gap-3 sm:grid-cols-3">
+            <Stat label="Meta share" value={pct(stat.metaShare, 1)} extra={<TrendBadge current={stat.metaShare} prev={stat.prevShare} className="text-sm" />} hint={stat.prevShare !== undefined ? "vs. prior period" : undefined} />
+            <Stat label="Decks" value={String(stat.deckCount)} />
+            <Stat label="Top 8 conversion" value={top8 !== null ? pct(top8, 1) : "—"} hint={stat.conversion?.elig8 ? `${stat.conversion.top8}/${stat.conversion.elig8} in cut events` : "small sample"} />
+            <Stat label="Top 32 conversion" value={top32 !== null ? pct(top32, 1) : "—"} hint={stat.conversion?.elig32 ? `${stat.conversion.top32}/${stat.conversion.elig32} in 64+ events` : "small sample"} />
+            <Stat label="Win rate" value={stat.sampleMatches > 0 ? pct(stat.winRate, 1) : "—"} color={stat.sampleMatches > 0 ? winrateText(stat.winRate) : undefined} hint={stat.sampleMatches > 0 ? `${stat.sampleMatches} matches` : "Chinese events excluded"} />
+            <Stat label="Opponents" value={String(matchups.length)} hint="mirrors excluded" />
+          </section>
+        )}
+      </div>
 
       <section className="space-y-3">
-        <div>
-          <h2 className="text-lg font-semibold">Meta share over time</h2>
-          <p className="text-sm text-neutral-500">
-            Weekly share. Amber lines mark constructed ban dates. There is no rules-based archetype below the legend.
-          </p>
-        </div>
+        <h2 className="text-lg font-semibold">Weekly meta share</h2>
         <ShareChart points={legendTimeline(snapshot, legend, source, era)} format="Riftbound" bans={riftboundBanMarkers(snapshot)} />
       </section>
 
       <section className="space-y-3">
         <div>
           <h2 className="text-lg font-semibold">Matchups</h2>
-          <p className="text-sm text-neutral-500">
-            Head-to-head win rate against other legends. Mirror matches are excluded. Chinese events are excluded because
-            they publish no match results. Wide intervals mean small samples.
-          </p>
+          <p className="text-sm text-neutral-500">Excludes mirrors and Chinese events. Wider intervals mean less certainty.</p>
         </div>
         <MatchupTable rows={matchups} formatSlug="riftbound" windowDays={windowDays} source={source} extra={extra} linkRoot="/riftbound" />
       </section>
 
       <section className="space-y-4">
-        <div>
-          <h2 className="text-lg font-semibold">Representative decklists</h2>
-          <p className="text-sm text-neutral-500">
-            Recent lists for this legend. Runes are grouped like basic lands. Click a card name to see the OpenRift image.
-            Prices are approximate TCGplayer USD. PlayRiftbound events do not publish lists.
-          </p>
-        </div>
+        <h2 className="text-lg font-semibold">Recent decklists</h2>
+        <p className="text-sm text-neutral-500">Estimated TCGplayer prices in USD. PlayRiftbound events don’t publish lists.</p>
         {lists.length === 0 ? (
-          <p className="text-sm text-neutral-500">No decklists stored for this legend in this era and source.</p>
+          <p className="text-sm text-neutral-500">No decklists match these filters.</p>
         ) : (
           <CollapsibleDecks first={deckArticles[0]} rest={deckArticles.slice(1)} restCount={deckArticles.length - 1} />
         )}
@@ -231,16 +209,6 @@ export default async function LegendPage({
         stale={snapshot.videosState === "degraded"}
         searchQuery={`Riftbound ${legend} gameplay`}
       />
-      {snapshot.videosState === "no-key" && (
-        <p className="text-xs text-neutral-500">Gameplay search stays empty until YOUTUBE_API_KEY is configured for the publisher.</p>
-      )}
-
-      <section className="space-y-2">
-        <h2 className="text-lg font-semibold">Sideboard guides</h2>
-        <p className="text-sm text-neutral-500">
-          Curated sideboard guides are a placeholder, the same as on the Magic pages.
-        </p>
-      </section>
     </div>
   );
 }
@@ -303,7 +271,7 @@ function Stat({
   extra?: React.ReactNode;
 }) {
   return (
-    <div className="rounded-lg border border-neutral-800 bg-neutral-900/40 p-3">
+    <div className="stat-panel">
       <div className="text-xs uppercase tracking-wide text-neutral-500">{label}</div>
       <div className="mt-1 flex items-baseline gap-2">
         <span className="text-xl font-semibold tabular-nums" style={color ? { color } : undefined}>

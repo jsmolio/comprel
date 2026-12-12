@@ -39,22 +39,12 @@ export default async function RiftboundPage({
   const source = normalizeRiftboundSource(sp.source);
   const index = loadRiftboundIndex();
   if (!index.ok) {
-    return (
-      <MissingSnapshot
-        reason={index.reason}
-        note="Build the first Riftbound snapshot with pnpm backfill --game=riftbound --days=90. That command is not run by loading this page. Magic's snapshot is separate."
-      />
-    );
+    return <MissingSnapshot reason={index.reason} />;
   }
   const era = normalizeEra(sp.era, index.snapshot.eras);
   const loaded = loadRiftboundMetaView(windowDays, source, era);
   if (!loaded.ok) {
-    return (
-      <MissingSnapshot
-        reason={loaded.reason}
-        note="Build the first Riftbound snapshot with pnpm backfill --game=riftbound --days=90. That command is not run by loading this page. Magic's snapshot is separate."
-      />
-    );
+    return <MissingSnapshot reason={loaded.reason} />;
   }
   const snapshot = loaded.snapshot;
   const extra = era === ALL_ERA ? undefined : { era };
@@ -75,20 +65,16 @@ export default async function RiftboundPage({
   });
 
   return (
-    <div className="space-y-8">
-      <div className="space-y-3">
-        <h1 className="text-2xl font-bold tracking-tight">Riftbound metagame</h1>
-        <p className="max-w-2xl text-sm text-neutral-400">
-          Constructed share and head-to-head win rates computed from BoundRift standings and pairings. A legend is the
-          archetype. Set eras replace Magic&apos;s format tabs. Chinese events count toward share and are left out of win
-          rate and the matchup matrix. Mirror matches are excluded.
-        </p>
-        <EraToggle basePath="/riftbound" windowDays={windowDays} source={source} era={era} eras={snapshot.eras} />
-      </div>
+    <div className="space-y-6">
+      <section className="game-banner rift-banner">
+        <h1>Riftbound metagame</h1>
+        <p>Mirrors don’t affect win rates. Chinese events count toward share only.</p>
+      </section>
+      <EraToggle basePath="/riftbound" windowDays={windowDays} source={source} era={era} eras={snapshot.eras} />
 
       <div className="flex flex-wrap items-end justify-between gap-3">
         <p className="text-sm text-neutral-500">
-          {riftboundTotal(snapshot, windowDays, source, era)} decks · {rows.length} legends · latest data{" "}
+          {riftboundTotal(snapshot, windowDays, source, era).toLocaleString("en-US")} decks · {rows.length} legends · latest data{" "}
           {fmtDate(snapshot.latest)}
         </p>
         <div className="flex flex-wrap items-center gap-2">
@@ -106,7 +92,7 @@ export default async function RiftboundPage({
 
       {rows.length === 0 ? (
         <p className="rounded-lg border border-neutral-800 bg-neutral-900/40 p-6 text-neutral-400">
-          No legends in this era, window, and source yet.
+          No legends match these filters.
         </p>
       ) : (
         <section>
@@ -136,13 +122,7 @@ export default async function RiftboundPage({
 
       {rows.length > 0 && (
         <section className="space-y-3">
-          <div>
-            <h2 className="text-lg font-semibold">Head-to-head matchups</h2>
-            <p className="text-sm text-neutral-500">
-              Win rates between the top {matrix.archetypes.length} legends, from round-by-round pairings. Mirrors are
-              excluded. Chinese events have no match results, so they are not in this matrix.
-            </p>
-          </div>
+          <h2 className="text-lg font-semibold">Head-to-head matchups</h2>
           <MatchupMatrix
             matrix={matrix}
             formatSlug="riftbound"

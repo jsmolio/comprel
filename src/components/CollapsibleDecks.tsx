@@ -28,7 +28,7 @@ export function CollapsibleDecks({
             type="button"
             onClick={() => setOpen((o) => !o)}
             aria-expanded={open}
-            className="inline-flex items-center gap-1.5 rounded-md border border-neutral-800 bg-neutral-900/60 px-3 py-1.5 text-sm font-medium text-neutral-300 transition-colors hover:border-emerald-700/60 hover:text-emerald-400"
+            className="inline-flex items-center gap-1.5 rounded-md border border-neutral-800 bg-neutral-900/60 px-3 py-1.5 text-sm font-medium text-neutral-300 transition-colors hover:border-brand/60 hover:text-brand"
           >
             {open ? "Hide older lists" : `Show ${restCount} more list${restCount > 1 ? "s" : ""}`}
             <svg

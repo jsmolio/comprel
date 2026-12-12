@@ -96,7 +96,7 @@ function magicList(
     <div className="space-y-3">
       {listHref && (
         <p className="text-xs text-neutral-500">
-          <Link href={listHref} target="_blank" rel="noreferrer" className="text-emerald-500 hover:text-emerald-400">
+          <Link href={listHref} target="_blank" rel="noreferrer" className="text-brand hover:underline">
             View full list
           </Link>
         </p>

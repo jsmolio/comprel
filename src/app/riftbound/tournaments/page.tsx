@@ -27,12 +27,7 @@ export default async function RiftboundTournamentsPage({
 }) {
   const index = loadRiftboundIndex();
   if (!index.ok) {
-    return (
-      <MissingSnapshot
-        reason={index.reason}
-        note="Build the first Riftbound snapshot with pnpm backfill --game=riftbound --days=90."
-      />
-    );
+    return <MissingSnapshot reason={index.reason} />;
   }
   const sp = await searchParams;
   const windowDays = normalizeRiftboundWindow(sp.window);
@@ -40,12 +35,7 @@ export default async function RiftboundTournamentsPage({
   const era = normalizeEra(sp.era, index.snapshot.eras);
   const loaded = loadRiftboundMetaView(windowDays, source, era);
   if (!loaded.ok) {
-    return (
-      <MissingSnapshot
-        reason={loaded.reason}
-        note="Build the first Riftbound snapshot with pnpm backfill --game=riftbound --days=90."
-      />
-    );
+    return <MissingSnapshot reason={loaded.reason} />;
   }
   const tournaments = loadRiftboundTournamentIndex();
   if (!tournaments.available) notFound();
@@ -68,9 +58,6 @@ export default async function RiftboundTournamentsPage({
           </Link>
         </p>
         <h1 className="text-2xl font-bold tracking-tight">Riftbound tournaments</h1>
-        <p className="text-sm text-neutral-500">
-          Newest events in this window, with their top finishes. Open a decklist to see the cards.
-        </p>
         <EraToggle basePath="/riftbound/tournaments" windowDays={windowDays} source={source} era={era} eras={index.snapshot.eras} />
       </div>
       <div className="flex flex-wrap items-center gap-2">

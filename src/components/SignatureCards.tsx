@@ -9,7 +9,7 @@ export interface SignatureCard {
 export function SignatureCards({ cards }: { cards: SignatureCard[] }) {
   if (cards.length === 0) return null;
   return (
-    <div className="flex flex-wrap gap-3">
+    <div className="flex justify-center gap-2 sm:gap-3">
       {cards.map((c) => (
         <img
           key={c.name}
@@ -18,7 +18,7 @@ export function SignatureCards({ cards }: { cards: SignatureCard[] }) {
           title={c.name}
           loading="lazy"
           draggable={false}
-          className="h-44 w-auto rounded-xl shadow-lg ring-1 ring-black/50 transition-transform hover:-translate-y-1 sm:h-56"
+          className="aspect-[5/7] w-[31%] max-w-36 object-contain rounded-lg shadow-lg ring-1 ring-black/50 transition-transform hover:-translate-y-1"
         />
       ))}
     </div>

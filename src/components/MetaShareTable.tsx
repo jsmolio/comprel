@@ -47,7 +47,7 @@ function MetaRow({
       <td className="py-2 pr-2">
         <Link
           href={`${linkRoot ?? `/magic/${formatSlug}`}/${row.slug}${pageQuery(windowDays, source, extra)}`}
-          className="inline-flex items-center gap-2 font-medium text-neutral-100 hover:text-emerald-400"
+          className="inline-flex items-center gap-2 font-semibold text-neutral-100 hover:text-brand"
         >
           <span>{formatArchetype(row.archetype)}</span>
           {renderIdentity ? renderIdentity(row) : <ColorPips colorId={colorNameToId(row.colorName)} />}
@@ -55,10 +55,10 @@ function MetaRow({
       </td>
       <td className="py-2 pr-2">
         <div className="flex items-center gap-2">
-          <div className="h-2 w-24 overflow-hidden rounded-full bg-neutral-800">
-            <div className="h-full rounded-full bg-emerald-500/80" style={{ width: `${(row.metaShare / maxShare) * 100}%` }} />
+          <div className="share-track h-1.5 w-24 overflow-hidden rounded-full bg-neutral-800">
+            <div className="h-full rounded-full share-fill" style={{ width: `${(row.metaShare / maxShare) * 100}%` }} />
           </div>
-          <span className="w-12 tabular-nums text-neutral-300">
+          <span className="w-12 text-right font-medium tabular-nums text-neutral-200">
             {row.metaShare > 0 && row.metaShare < 0.001 ? "<0.1%" : pct(row.metaShare, 1)}
           </span>
           <TrendBadge current={row.metaShare} prev={row.prevShare} className="text-xs" />
@@ -111,7 +111,7 @@ function OtherRow({
       </td>
       <td className="py-2 pr-2">
         <div className="flex items-center gap-2">
-          <div className="h-2 w-24 overflow-hidden rounded-full bg-neutral-800">
+          <div className="share-track h-1.5 w-24 overflow-hidden rounded-full bg-neutral-800">
             <div className="h-full rounded-full bg-neutral-600" style={{ width: `${(tailShare / maxShare) * 100}%` }} />
           </div>
           <span className="tabular-nums">{pct(tailShare, 1)}</span>
@@ -151,8 +151,8 @@ function MetaTable({
   other?: ReactNode;
 }) {
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full border-collapse text-sm">
+    <div className="table-frame">
+      <table className="data-table meta-table">
         <thead>
           <tr className="border-b border-neutral-800 text-left text-xs uppercase tracking-wide text-neutral-500">
             <th className="py-2 pr-2 font-medium">#</th>
@@ -237,7 +237,7 @@ export function MetaShareTable({
       <MetaTable {...shared} rows={preview} startRank={1} other={rest.length === 0 ? other : null} />
       {rest.length > 0 && (
         <details className="meta-more">
-          <summary className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-neutral-800 bg-neutral-900/60 px-3 py-1.5 text-sm font-medium text-neutral-300 hover:border-emerald-700/60 hover:text-emerald-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500">
+          <summary className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-neutral-800 bg-neutral-900/60 px-3 py-1.5 text-sm font-medium text-neutral-300 hover:border-brand/60 hover:text-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
             <span className="when-closed">Show all {kept.length} {tailNoun}</span>
             <span className="when-open">Show top {preview.length}</span>
             <svg

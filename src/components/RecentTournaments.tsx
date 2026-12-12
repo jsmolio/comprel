@@ -21,22 +21,19 @@ export function RecentTournaments({
           <h2 id="recent-tournaments" className="text-lg font-semibold">
             Recent tournaments
           </h2>
-          <p className="text-sm text-neutral-500">
-            Newest events in this window, with their top finishes. Open a decklist to see the cards.
-          </p>
         </div>
       )}
       {events.length === 0 ? (
         <p className="rounded-lg border border-neutral-800 bg-neutral-900/40 p-6 text-neutral-400">
-          No tournaments in this window and source.
+          No tournaments match these filters.
         </p>
       ) : (
         <div className="space-y-4">
           {events.map((event) => (
-            <article key={event.href} className="rounded-xl border border-neutral-800 bg-neutral-900/40 p-4">
+            <article key={event.href} className="event-card">
               <header className="flex flex-wrap items-baseline justify-between gap-2">
                 <h3 className="font-semibold text-neutral-100">
-                  <Link href={event.href} className="hover:text-emerald-400">
+                  <Link href={event.href} className="hover:text-brand">
                     {event.name}
                   </Link>
                 </h3>
@@ -61,15 +58,15 @@ export function RecentTournaments({
                     const lead = finish.place ?? finish.record ?? "—";
                     const extra = finish.place && finish.record ? finish.record : null;
                     return (
-                      <li key={finish.anchor} className="flex flex-wrap items-baseline gap-x-3 gap-y-1 py-1.5 text-sm">
+                      <li key={finish.anchor} className="finish-row">
                         <span className="w-12 shrink-0 tabular-nums text-neutral-500">{lead}</span>
                         <span className="font-medium text-neutral-100">{finish.player}</span>
-                        <Link href={finish.archetypeHref ?? event.href} className="text-neutral-300 hover:text-emerald-400">
+                        <Link href={finish.archetypeHref ?? event.href} className="text-neutral-300 hover:text-brand">
                           {formatArchetype(finish.archetype)}
                         </Link>
                         {extra && <span className="tabular-nums text-neutral-500">{extra}</span>}
                         {finish.listHref && (
-                          <Link href={finish.listHref} className="text-xs text-emerald-500 hover:text-emerald-400 sm:ml-auto">
+                          <Link href={finish.listHref} className="text-xs font-medium text-brand hover:underline sm:ml-auto">
                             Decklist
                           </Link>
                         )}
@@ -81,7 +78,7 @@ export function RecentTournaments({
             </article>
           ))}
           {moreHref && moreLabel && (
-            <Link href={moreHref} className="inline-flex text-sm font-medium text-emerald-500 hover:text-emerald-400">
+            <Link href={moreHref} className="inline-flex text-sm font-medium text-brand hover:underline">
               {moreLabel}
             </Link>
           )}

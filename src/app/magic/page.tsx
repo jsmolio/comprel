@@ -15,68 +15,46 @@ export default async function Home() {
   const refreshed = lastRefresh && !Number.isNaN(lastRefresh.getTime()) ? lastRefresh : null;
 
   return (
-    <div className="space-y-10">
-      <section className="space-y-3">
-        <h1 className="text-3xl font-bold tracking-tight">
-          Everything competitive <span className="text-emerald-400">Magic</span>, in one place.
-        </h1>
-        <p className="max-w-2xl text-neutral-400">
-          Live metagame share, tournament decklists, and head-to-head matchup win rates computed from real pairing data
-          across every competitive format.
-        </p>
+    <div className="space-y-6">
+      <section className="game-banner magic-banner">
+        <h1>Magic: The Gathering</h1>
+        <p>Top decks by meta share. Arrows show changes in percentage points.</p>
         {refreshed && (
-          <p className="text-xs text-neutral-500">
-            Auto-updates every ~2 hours · data last refreshed {timeAgo(refreshed)}.
-          </p>
+          <p className="refresh">Tournament data last refreshed {timeAgo(refreshed)} · Updates every ~2 hours</p>
         )}
-        <div className="grid max-w-3xl gap-3 sm:grid-cols-2">
-          <Note title="Aggregate win rate">
-            A deck&apos;s overall match win&nbsp;% across all events — high volume, from MTGO and paper alike.
-          </Note>
-          <Note title="Head-to-head matchups">
-            Deck-vs-deck win&nbsp;% from round-by-round pairings, shown with sample size and a 95% confidence interval.
-          </Note>
-        </div>
       </section>
 
-      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <section aria-label="Formats" className="grid gap-4 min-[720px]:grid-cols-2 min-[1100px]:grid-cols-3">
         {summaries.map((s) => (
-          <Link
-            key={s.format}
-            href={`/magic/${s.format.toLowerCase()}`}
-            className="group rounded-xl border border-neutral-800 bg-neutral-900/40 p-4 transition-colors hover:border-emerald-700/60 hover:bg-neutral-900"
-          >
-            <div className="mb-3 flex items-baseline justify-between">
-              <h2 className="text-lg font-semibold text-neutral-100 group-hover:text-emerald-400">{s.format}</h2>
-              <span className="text-xs text-neutral-500">{s.decks > 0 ? `${s.decks} decks` : "no data"}</span>
+          <Link key={s.format} href={`/magic/${s.format.toLowerCase()}`} className="format-card">
+            <div className="flex items-center justify-between">
+              <h2>{s.format}</h2>
+              <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M5 19 19 5M6 5h13v13" />
+              </svg>
             </div>
+            <p className="mt-1 mb-3 text-xs text-neutral-500">
+              {s.decks > 0 ? `${s.decks.toLocaleString("en-US")} decks` : "No data"} · Latest event {fmtDate(s.latest)}
+            </p>
             {s.top.length > 0 ? (
-              <ul className="space-y-1.5">
+              <ul>
                 {s.top.map((t) => (
-                  <li key={t.archetype} className="flex items-center gap-2 text-sm">
-                    <span className="min-w-0 flex-1 truncate text-neutral-300">{formatArchetype(t.archetype)}</span>
-                    <ColorPips colorId={colorNameToId(t.colorName)} size={11} />
-                    <span className="w-11 text-right tabular-nums text-neutral-500">{pct(t.metaShare, 1)}</span>
-                    <TrendBadge current={t.metaShare} prev={t.prevShare} className="w-12 justify-end text-xs" />
+                  <li key={t.archetype}>
+                    <span className="min-w-0 flex-1">{formatArchetype(t.archetype)}</span>
+                    <ColorPips colorId={colorNameToId(t.colorName)} size={12} />
+                    <span className="w-12 text-right font-medium text-neutral-100">{pct(t.metaShare, 1)}</span>
+                    <span className="w-11 text-right text-xs">
+                      <TrendBadge current={t.metaShare} prev={t.prevShare} />
+                    </span>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="text-sm text-neutral-600">Run ingest to populate this format.</p>
+              <p className="text-sm text-neutral-600">No tournament results yet.</p>
             )}
-            <p className="mt-3 text-xs text-neutral-600">latest event {fmtDate(s.latest)}</p>
           </Link>
         ))}
       </section>
-    </div>
-  );
-}
-
-function Note({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <div className="rounded-lg border border-neutral-800 bg-neutral-900/40 p-3">
-      <div className="text-sm font-semibold text-neutral-200">{title}</div>
-      <p className="mt-1 text-xs leading-5 text-neutral-400">{children}</p>
     </div>
   );
 }

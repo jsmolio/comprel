@@ -29,7 +29,7 @@ export function ShareChart({ points, format, bans }: { points: TimelinePoint[]; 
   const [mode, setMode] = useState<Mode>("total");
 
   if (points.length < 3) {
-    return <p className="text-sm text-neutral-500">Not enough history yet to chart this deck&apos;s share over time.</p>;
+    return <p className="text-sm text-neutral-500">Too few weeks to chart meta share.</p>;
   }
 
   const denomOf = (p: TimelinePoint) => (mode === "total" ? p.total : p.top10);
@@ -68,8 +68,9 @@ export function ShareChart({ points, format, bans }: { points: TimelinePoint[]; 
     <button
       type="button"
       onClick={() => setMode(m)}
-      className={`rounded px-2 py-1 transition-colors ${
-        mode === m ? "bg-emerald-600 text-white" : "text-neutral-400 hover:text-neutral-200"
+      aria-pressed={mode === m}
+      className={`cursor-pointer rounded px-2 py-1 transition-colors ${
+        mode === m ? "bg-brand text-neutral-950" : "text-neutral-400 hover:text-neutral-200"
       }`}
     >
       {label}
@@ -83,64 +84,68 @@ export function ShareChart({ points, format, bans }: { points: TimelinePoint[]; 
           {tab("total", "Total meta")}
           {tab("top10", "Top 10 decks")}
         </div>
-        <span className="text-xs text-neutral-500">
-          {mode === "total" ? "share of the entire field" : "share among the top-10 archetypes"}
-        </span>
       </div>
 
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={`${format} meta share over time`}>
-        {yTicks.map((s, i) => (
-          <g key={`y${i}`}>
-            <line x1={padL} x2={W - padR} y1={Y(s)} y2={Y(s)} stroke="#262626" />
-            <text x={padL - 5} y={Y(s) + 3} textAnchor="end" fontSize={9} fill="#737373">
-              {pct(s, s < 0.1 ? 1 : 0)}
-            </text>
-          </g>
+      <div className="relative mt-4 mr-2 mb-7 ml-10 text-[11px] text-neutral-500 sm:text-xs">
+        {yTicks.map((s) => (
+          <span key={s} className="absolute right-full mr-2 -translate-y-1/2" style={{ top: `${(1 - s / maxShare) * 100}%` }}>
+            {pct(s, s < 0.1 ? 1 : 0)}
+          </span>
         ))}
+        <svg
+          viewBox={`${padL} ${padT} ${innerW} ${innerH}`}
+          preserveAspectRatio="none"
+          className="h-[clamp(140px,20vw,240px)] w-full overflow-visible"
+          role="img"
+          aria-label={`${format} meta share over time`}
+        >
+          {yTicks.map((s) => (
+            <line key={s} x1={padL} x2={W - padR} y1={Y(s)} y2={Y(s)} stroke="#323244" />
+          ))}
 
-        {marks.map((b, i) => {
-          const color = b.affectsFormat ? "#f59e0b" : "#94a3b8"; // amber if this format changed, else muted slate
-          return (
-            <g key={`b${i}`}>
-              <line
-                x1={X(b.t)}
-                x2={X(b.t)}
-                y1={padT}
-                y2={padT + innerH}
-                stroke={color}
-                strokeWidth={1}
-                strokeDasharray="3 3"
-                opacity={b.affectsFormat ? 0.8 : 0.45}
-              />
-              <circle cx={X(b.t)} cy={padT} r={3} fill={color} opacity={b.affectsFormat ? 1 : 0.7}>
-                <title>{`B&R ${b.date} — ${b.label}`}</title>
-              </circle>
-            </g>
-          );
-        })}
+          {marks.map((b, i) => {
+            const color = b.affectsFormat ? "#f59e0b" : "#94a3b8"; // amber if this format changed, else muted slate
+            return (
+              <g key={`b${i}`}>
+                <line
+                  x1={X(b.t)}
+                  x2={X(b.t)}
+                  y1={padT}
+                  y2={padT + innerH}
+                  stroke={color}
+                  strokeWidth={1}
+                  strokeDasharray="3 3"
+                  opacity={b.affectsFormat ? 0.8 : 0.45}
+                />
+                <circle cx={X(b.t)} cy={padT} r={3} fill={color} opacity={b.affectsFormat ? 1 : 0.7}>
+                  <title>{`B&R ${b.date} — ${b.label}`}</title>
+                </circle>
+              </g>
+            );
+          })}
 
-        <path d={areaPath} fill="rgba(16,185,129,0.14)" />
-        <path d={linePath} fill="none" stroke="#10b981" strokeWidth={1.75} strokeLinejoin="round" />
+          <path d={areaPath} fill="rgba(173,143,255,0.14)" />
+          <path d={linePath} fill="none" stroke="var(--color-brand)" vectorEffect="non-scaling-stroke" strokeWidth={2} strokeLinejoin="round" />
 
-        {points.map((p, i) => (
-          <circle key={`p${i}`} cx={X(times[i])} cy={Y(shares[i])} r={4} fill="transparent">
-            <title>{`Week of ${p.week}: ${pct(shares[i], 1)} (${p.n}/${denomOf(p)} decks)`}</title>
-          </circle>
-        ))}
-
+          {points.map((p, i) => (
+            <circle key={`p${i}`} cx={X(times[i])} cy={Y(shares[i])} r={4} fill="transparent">
+              <title>{`Week of ${p.week}: ${pct(shares[i], 1)} (${p.n}/${denomOf(p)} decks)`}</title>
+            </circle>
+          ))}
+        </svg>
         {xIdx.map((idx, i) => (
-          <text
-            key={`x${i}`}
-            x={X(times[idx])}
-            y={H - 6}
-            textAnchor={i === 0 ? "start" : i === xIdx.length - 1 ? "end" : "middle"}
-            fontSize={9}
-            fill="#737373"
+          <span
+            key={idx}
+            className="absolute top-full mt-1 whitespace-nowrap"
+            style={{
+              left: `${((times[idx] - minX) / spanX) * 100}%`,
+              transform: `translateX(-${i * 50}%)`,
+            }}
           >
             {monthLabel(times[idx])}
-          </text>
+          </span>
         ))}
-      </svg>
+      </div>
 
       {marks.length > 0 && (
         <figcaption className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-neutral-500">
@@ -154,7 +159,6 @@ export function ShareChart({ points, format, bans }: { points: TimelinePoint[]; 
               <span className="inline-block h-2 w-2 rounded-full" style={{ background: "#94a3b8" }} aria-hidden /> other-format B&amp;R
             </span>
           )}
-          <span>· hover any line for details</span>
         </figcaption>
       )}
     </figure>

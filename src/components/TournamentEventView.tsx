@@ -71,7 +71,7 @@ export function TournamentEventView({
                       <span className="text-xs tabular-nums text-neutral-500">{finish.record}</span>
                     )}
                   </div>
-                  <Link href={finish.archetypeHref} className="text-sm text-neutral-300 hover:text-emerald-400">
+                  <Link href={finish.archetypeHref} className="text-sm text-neutral-300 hover:text-brand">
                     {formatArchetype(finish.archetype)}
                   </Link>
                 </header>

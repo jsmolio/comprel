@@ -30,24 +30,17 @@ export function VideoSection({
 
   return (
     <section className="space-y-3">
-      <div className="flex items-end justify-between gap-3">
-        <div>
-          <h2 className="text-lg font-semibold">Gameplay videos</h2>
-          <p className="text-sm text-neutral-500">Matches and tech for this archetype from content creators.</p>
-        </div>
-        <a href={searchUrl} target="_blank" rel="noreferrer" className="text-sm text-emerald-500 hover:text-emerald-400">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-lg font-semibold">Gameplay videos</h2>
+        <a href={searchUrl} target="_blank" rel="noreferrer" className="text-sm text-brand hover:underline">
           Search YouTube ↗
         </a>
       </div>
 
       {stale && videos.length > 0 && (
-        <p className="text-xs text-amber-200/90">Showing the last saved videos. The latest refresh did not succeed.</p>
+        <p className="text-xs text-amber-200/90">Videos may be out of date.</p>
       )}
-      {videos.length === 0 ? (
-        <p className="rounded-lg border border-dashed border-neutral-800 bg-neutral-900/30 p-4 text-sm text-neutral-500">
-          No saved videos for this archetype yet. Use the search link above.
-        </p>
-      ) : (
+      {videos.length > 0 && (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {videos.map((v) => (
             <a
@@ -61,7 +54,7 @@ export function VideoSection({
                 <img src={v.thumbnail} alt={v.title} className="aspect-video w-full object-cover" loading="lazy" />
               )}
               <div className="p-3">
-                <h3 className="line-clamp-2 text-sm font-medium text-neutral-200 group-hover:text-emerald-400">{v.title}</h3>
+                <h3 className="line-clamp-2 text-sm font-medium text-neutral-200 group-hover:text-brand">{v.title}</h3>
                 <p className="mt-1 text-xs text-neutral-500">
                   {v.channelTitle}
                   {v.publishedAt ? ` · ${fmtDate(v.publishedAt)}` : ""}

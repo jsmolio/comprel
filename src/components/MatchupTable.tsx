@@ -14,7 +14,7 @@ function ConfidenceBar({ p, low, high }: { p: number; low: number; high: number 
         className="absolute inset-y-0 rounded-full bg-neutral-500/40"
         style={{ left: `${low * 100}%`, width: `${Math.max(1, (high - low) * 100)}%` }}
       />
-      <div className="absolute inset-y-0 w-1 -translate-x-1/2 rounded" style={{ left: `${p * 100}%`, background: winrateColor(p, 1) }} />
+      <div className="absolute inset-y-0 w-1 -translate-x-1/2 rounded" style={{ left: `${p * 100}%`, background: "var(--color-brand)" }} />
     </div>
   );
 }
@@ -50,7 +50,7 @@ export function MatchupTable({
   const [sort, setSort] = useState<{ key: SortKey; dir: "asc" | "desc" }>({ key: "matches", dir: "desc" });
 
   if (rows.length === 0) {
-    return <p className="text-sm text-neutral-500">No head-to-head pairing data for this deck in the selected window.</p>;
+    return <p className="text-sm text-neutral-500">No matchups in this period.</p>;
   }
 
   const sorted = [...rows].sort((a, b) => {
@@ -65,67 +65,69 @@ export function MatchupTable({
     setSort((s) => (s.key === key ? { key, dir: s.dir === "asc" ? "desc" : "asc" } : { key, dir: numeric ? "desc" : "asc" }));
 
   return (
-    <table className="w-full border-collapse text-sm">
-      <thead>
-        <tr className="border-b border-neutral-800 text-left text-xs uppercase tracking-wide text-neutral-500">
-          {COLUMNS.map((c) => (
-            <th
-              key={c.key}
-              className={`${c.th} font-medium`}
-              aria-sort={sort.key === c.key ? (sort.dir === "asc" ? "ascending" : "descending") : "none"}
-            >
-              <button
-                type="button"
-                onClick={() => toggle(c.key, c.numeric)}
-                title="Click to sort"
-                className={`cursor-pointer select-none whitespace-nowrap uppercase tracking-wide hover:text-neutral-300 ${
-                  sort.key === c.key ? "text-neutral-200" : ""
-                }`}
+    <div className="table-frame">
+      <table className="data-table matchups">
+        <thead>
+          <tr className="border-b border-neutral-800 text-left text-xs uppercase tracking-wide text-neutral-500">
+            {COLUMNS.map((c) => (
+              <th
+                key={c.key}
+                className={`${c.th} font-medium`}
+                aria-sort={sort.key === c.key ? (sort.dir === "asc" ? "ascending" : "descending") : "none"}
               >
-                {c.label}
-                <span className="ml-0.5 inline-block w-3 text-left">
-                  {sort.key === c.key ? (sort.dir === "asc" ? "▲" : "▼") : ""}
-                </span>
-              </button>
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {sorted.map((r) => (
-          <tr key={r.opponent} className="border-b border-neutral-900">
-            <td className="py-2 pr-2">
-              <Link
-                href={`${linkRoot ?? `/magic/${formatSlug}`}/${r.slug}${pageQuery(windowDays, source, extra)}`}
-                className="text-neutral-200 hover:text-emerald-400 hover:underline"
-              >
-                {formatArchetype(r.opponent)}
-              </Link>
-            </td>
-            <td className="py-2 pr-2 text-right">
-              <span
-                className="inline-block rounded px-1.5 py-0.5 text-xs font-semibold tabular-nums text-white"
-                style={{ background: winrateColor(r.winRateA, r.matches >= 8 ? 0.9 : 0.4) }}
-              >
-                {pct(r.winRateA, 0)}
-              </span>
-            </td>
-            <td className="py-2 pr-2 text-right tabular-nums text-neutral-400">
-              {r.winsA}-{r.winsB}
-              {r.draws ? `-${r.draws}` : ""}
-            </td>
-            <td className="py-2 pr-2 text-right tabular-nums text-neutral-500">{r.matches}</td>
-            <td className="py-2 pl-2">
-              <div className="flex items-center gap-2">
-                <ConfidenceBar p={r.winRateA} low={r.ciLow} high={r.ciHigh} />
-                <span className="whitespace-nowrap text-xs tabular-nums text-neutral-500">
-                  {pct(r.ciLow, 0)}–{pct(r.ciHigh, 0)}
-                </span>
-              </div>
-            </td>
+                <button
+                  type="button"
+                  onClick={() => toggle(c.key, c.numeric)}
+                  title="Click to sort"
+                  className={`cursor-pointer select-none whitespace-nowrap uppercase tracking-wide hover:text-neutral-300 ${
+                    sort.key === c.key ? "text-neutral-200" : ""
+                  }`}
+                >
+                  {c.label}
+                  <span className="ml-0.5 inline-block w-3 text-left">
+                    {sort.key === c.key ? (sort.dir === "asc" ? "▲" : "▼") : ""}
+                  </span>
+                </button>
+              </th>
+            ))}
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {sorted.map((r) => (
+            <tr key={r.opponent} className="border-b border-neutral-900">
+              <td className="py-2 pr-2">
+                <Link
+                  href={`${linkRoot ?? `/magic/${formatSlug}`}/${r.slug}${pageQuery(windowDays, source, extra)}`}
+                  className="text-neutral-200 hover:text-brand hover:underline"
+                >
+                  {formatArchetype(r.opponent)}
+                </Link>
+              </td>
+              <td className="py-2 pr-2 text-right">
+                <span
+                  className="inline-block rounded px-1.5 py-0.5 text-xs font-semibold tabular-nums text-white"
+                  style={{ background: winrateColor(r.winRateA, r.matches >= 8 ? 0.9 : 0.4) }}
+                >
+                  {pct(r.winRateA, 0)}
+                </span>
+              </td>
+              <td className="py-2 pr-2 text-right tabular-nums text-neutral-400">
+                {r.winsA}-{r.winsB}
+                {r.draws ? `-${r.draws}` : ""}
+              </td>
+              <td className="py-2 pr-2 text-right tabular-nums text-neutral-500">{r.matches}</td>
+              <td className="py-2 pl-2">
+                <div className="flex items-center gap-2">
+                  <ConfidenceBar p={r.winRateA} low={r.ciLow} high={r.ciHigh} />
+                  <span className="whitespace-nowrap text-xs tabular-nums text-neutral-500">
+                    {pct(r.ciLow, 0)}–{pct(r.ciHigh, 0)}
+                  </span>
+                </div>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }

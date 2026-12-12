@@ -53,14 +53,14 @@ export default async function FormatPage({
   });
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <FormatTabs active={slug} windowDays={windowDays} source={source} />
 
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">{format} metagame</h1>
           <p className="text-sm text-neutral-500">
-            {breakdown.totalDecks} decks · {breakdown.rows.length} archetypes · latest data {fmtDate(breakdown.latest)}
+            {breakdown.totalDecks.toLocaleString("en-US")} decks · {breakdown.rows.length} archetypes · latest data {fmtDate(breakdown.latest)}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -71,7 +71,7 @@ export default async function FormatPage({
 
       {breakdown.rows.length === 0 ? (
         <p className="rounded-lg border border-neutral-800 bg-neutral-900/40 p-6 text-neutral-400">
-          No decks in this window and source.
+          No decks match these filters.
         </p>
       ) : (
         <section>
@@ -91,12 +91,7 @@ export default async function FormatPage({
 
       {breakdown.rows.length > 0 && (
         <section className="space-y-3">
-          <div>
-            <h2 className="text-lg font-semibold">Head-to-head matchups</h2>
-            <p className="text-sm text-neutral-500">
-              Win rates between the top {matrix.archetypes.length} archetypes, from round-by-round pairings.
-            </p>
-          </div>
+          <h2 className="text-lg font-semibold">Head-to-head matchups</h2>
           <MatchupMatrix matrix={matrix} formatSlug={slug} windowDays={windowDays} source={source} />
         </section>
       )}

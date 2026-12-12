@@ -9,7 +9,7 @@ export function TrendBadge({ current, prev, className = "" }: { current: number;
   const pts = (current - prev) * 100;
   if (Math.abs(pts) < 0.1) {
     return (
-      <span className={`tabular-nums text-neutral-600 ${className}`} title="No meaningful change vs the previous window">
+      <span className={`inline-flex tabular-nums text-neutral-500 ${className}`} title="No meaningful change vs the previous window">
         ±0
       </span>
     );

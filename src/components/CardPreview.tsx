@@ -67,7 +67,7 @@ export function CardPreview({
         <button
           ref={buttonRef}
           type="button"
-          className="text-left text-neutral-200 hover:text-emerald-400"
+          className="cursor-pointer text-left text-neutral-200 hover:text-brand"
           aria-expanded={open}
           aria-controls={dialogId}
           aria-haspopup="dialog"
@@ -105,7 +105,7 @@ export function CardPreview({
         >
           <img src={imageUrl} alt={name} width={223} className="rounded-xl shadow-2xl ring-1 ring-black/60" />
           {href && (
-            <a href={href} target="_blank" rel="noreferrer" className="mt-1 block text-xs text-emerald-500 hover:text-emerald-400">
+            <a href={href} target="_blank" rel="noreferrer" className="mt-1 block text-xs text-brand hover:underline">
               Open card page
             </a>
           )}

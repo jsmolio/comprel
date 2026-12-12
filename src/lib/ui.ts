@@ -1,9 +1,15 @@
 // Small presentation helpers shared across components.
 
-/** Win-rate -> heatmap color (red at 0%, neutral at 50%, green at 100%). */
+/** A neutral midpoint keeps even matchups distinct from wins and losses. */
 export function winrateColor(p: number, alpha = 1): string {
-  const hue = Math.round(p * 120); // 0 = red, 120 = green
-  return `hsl(${hue} 60% 32% / ${alpha})`;
+  const strength = Math.min(1, Math.abs(p - 0.5) * 5);
+  const high = p > 0.5 ? [10, 113, 95] : [155, 47, 79];
+  const rgb = [64, 65, 86].map((v, i) => Math.round(v + (high[i] - v) * strength));
+  return `rgb(${rgb.join(" ")} / ${alpha})`;
+}
+
+export function winrateText(p: number): string {
+  return p > 0.5 ? "#5ce5bd" : p < 0.5 ? "#ff8da4" : "inherit";
 }
 
 export function pct(p: number, digits = 0): string {

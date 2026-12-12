@@ -15,7 +15,7 @@ export type CardMap = Map<string, CardInfo>;
 
 function CardLine({ card, info, href }: { card: BoardCard; info?: CardInfo; href?: string | null }) {
   return (
-    <li className="flex gap-2 text-sm leading-6">
+    <li className="flex gap-1 text-sm leading-6 [overflow-wrap:anywhere]">
       <CardPreview name={card.name} count={card.count} imageUrl={info?.imageUrl ?? null} href={href} />
     </li>
   );
@@ -95,7 +95,7 @@ export function DeckList({
           />
         )}
       </div>
-      <div className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-x-6 gap-y-4 min-[420px]:grid-cols-2 md:grid-cols-3">
         {orderedCats.map((cat) => {
           const list = groups.get(cat)!;
           const n = list.reduce((s, c) => s + c.count, 0);
@@ -154,7 +154,7 @@ function ZonedDeck({
         <span>{summary}</span>
         {price > 0 && <span className="text-neutral-300">≈ ${price.toFixed(0)}</span>}
       </div>
-      <div className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-x-6 gap-y-4 min-[420px]:grid-cols-2 md:grid-cols-3">
         {merged.map((section) => {
           if (section.categorize) {
             const groups = new Map<string, BoardCard[]>();

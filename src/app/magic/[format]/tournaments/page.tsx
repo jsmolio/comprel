@@ -65,9 +65,6 @@ export default async function MagicTournamentsPage({
             </Link>
           </p>
           <h1 className="text-2xl font-bold tracking-tight">{format} tournaments</h1>
-          <p className="text-sm text-neutral-500">
-            Newest events in this window, with their top finishes. Open a decklist to see the cards.
-          </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <SourceToggle basePath={`${basePath}/tournaments`} windowDays={windowDays} source={source} />

@@ -15,23 +15,20 @@ export function WindowToggle({
   extra?: Record<string, string | undefined>;
 }) {
   return (
-    <div className="inline-flex overflow-hidden rounded-md border border-neutral-700 text-sm">
+    <nav className="filter-group" aria-label="Time window">
       {WINDOW_CHOICES.map((w) => {
         const on = w === windowDays;
         return (
           <Link
             key={w}
             href={`${basePath}${pageQuery(w, source, extra)}`}
-            className={[
-              "px-3 py-1 transition-colors",
-              on ? "bg-emerald-600 text-white" : "bg-neutral-900 text-neutral-300 hover:bg-neutral-800",
-            ].join(" ")}
+            aria-current={on ? "true" : undefined}
             title={`Last ${w} days of data`}
           >
             {w}d
           </Link>
         );
       })}
-    </div>
+    </nav>
   );
 }
